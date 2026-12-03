@@ -1262,8 +1262,14 @@ $('#modalContent').addEventListener('change',e=>{const t=e.target;
   if(t?.dataset?.projName){const id=t.dataset.projName,r=store.rename(id,t.value);if(r.ok===false||r.error){toast('Hernoemen mislukt');return;}if(id===project.id){project.name=store.load(id).name;render();}toast('Naam opgeslagen');return;}
   const key=t?.dataset?.mat;if(!key||!MAT)return;
   const box=$('#modalContent'),top=box.scrollTop;
+  // De lijst wordt na elke wijziging opnieuw opgebouwd; onthoud welk veld de focus had of kreeg (Tab/Enter),
+  // anders valt de focus weg en moet je elk volgend prijsveld opnieuw aanklikken.
+  const fields=[...(box.querySelectorAll?.('[data-mat]')||[])],at=fields.indexOf(t),nav=matKey.at>Date.now()-400?matKey.key:'';
   commit(()=>{project.materials=MAT.applyInput(project.materials,key,t.value,M);});
-  box.innerHTML=cutlistHTML();box.scrollTop=top;});
+  box.innerHTML=cutlistHTML();box.scrollTop=top;
+  if(at>=0&&nav){const target=box.querySelectorAll('[data-mat]')[nav==='Tab'?at+(matKey.shift?-1:1):at];if(target){target.focus({preventScroll:true});target.select?.();}}});
+const matKey={key:'',shift:false,at:0};
+$('#modalContent').addEventListener('keydown',e=>{if(e.target?.dataset?.mat&&(e.key==='Tab'||e.key==='Enter')){matKey.key=e.key;matKey.shift=e.shiftKey;matKey.at=Date.now();}});
 $('#modalContent').addEventListener('input',e=>{const k=e.target?.dataset?.draft;if(k&&Object.hasOwn(deliveryDraft,k))deliveryDraft[k]=e.target.value;});
 $('#photoInput').addEventListener('change',async e=>{await addDeliveryPhotos(e.target.files||[]);e.target.value='';});
 $('#cameraInput').addEventListener('change',async e=>{await addDeliveryPhotos(e.target.files||[]);e.target.value='';});
