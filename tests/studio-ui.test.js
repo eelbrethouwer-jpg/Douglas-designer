@@ -121,3 +121,30 @@ test('Sketch Studio grid controls persist and perspective/parallel changes on-sc
  assert.equal(settings.axes,false);
  assert.equal(settings.parallel,true);
 });
+test('muiswiel zoomt naar de aanwijzer toe: het punt eronder blijft op zijn plek; bereik loopt tot 12x',()=>{
+ const h=start();h.click('newFreeProject');h.api.setView('front');
+ const P=[500,300,0],s0=h.api.toScreen(P);
+ const wheel=(dy,x,y)=>h.events.get('#scene:wheel')({deltaY:dy,offsetX:x,offsetY:y,preventDefault(){}});
+ wheel(-100,s0.x,s0.y);
+ assert.ok(h.api.camera.zoom>1.05,'zoomt in');
+ const s1=h.api.toScreen(P);
+ assert.ok(Math.abs(s1.x-s0.x)<.01&&Math.abs(s1.y-s0.y)<.01,'punt onder de aanwijzer verschoof');
+ // uitzoomen rond hetzelfde punt: ook stabiel
+ wheel(100,s0.x,s0.y);
+ const s2=h.api.toScreen(P);
+ assert.ok(Math.abs(s2.x-s0.x)<.01&&Math.abs(s2.y-s0.y)<.01);
+ // een ander punt dan het midden: het verschuift niet bij zoomen op een willekeurige plek
+ wheel(-100,s0.x+120,s0.y-80);
+ const w=h.api.toScreen([500,300,0]);
+ assert.ok(Math.hypot(w.x-s0.x,w.y-s0.y)>1,'zoom rond een ander punt verplaatst het beeld');
+ for(let i=0;i<60;i++)wheel(-120,300,250);
+ assert.ok(h.api.camera.zoom<=12.0001&&h.api.camera.zoom>4,'maximum is 12x');
+ for(let i=0;i<120;i++)wheel(120,300,250);
+ assert.ok(h.api.camera.zoom>=.35-1e-9);
+});
+test('beeld herstellen (⟳) blijft in het huidige aanzicht en herstelt zoom en positie',()=>{
+ const h=start();h.click('newFreeProject');h.api.setView('front');
+ h.events.get('#scene:wheel')({deltaY:-100,offsetX:100,offsetY:100,preventDefault(){}});
+ h.click('resetView');
+ assert.equal(h.api.camera.zoom,1);assert.equal(h.api.camera.panX,0);assert.equal(h.api.camera.yaw,0);
+});
