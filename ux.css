@@ -55,7 +55,10 @@
 .draw-help{position:absolute;z-index:4;left:16px;bottom:20px;max-width:70%;background:#174b39ed;color:white;font-size:12px;padding:9px 12px;border-radius:9px;pointer-events:none}
 #scene.draw-active{cursor:crosshair}
 .stage-area .stage:has(#scene.draw-active){border-color:#6f9a81}
-@media(max-width:800px){.draw-controls{top:62px;left:10px;padding:4px}.draw-control{font-size:11px;padding:8px 11px;min-height:40px}.draw-help{bottom:12px;left:12px;max-width:calc(100% - 82px);font-size:11px}}
+/* Smal scherm: de gereedschapsbalk past niet in één rij. Laat hem schuiven in plaats van onder de zoomknoppen
+   door te lopen of labels af te breken (Teken balk / Meten waren afgesneden). */
+@media(max-width:800px){.draw-controls{max-width:calc(100% - 68px);overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}.draw-controls::-webkit-scrollbar{display:none}.draw-control{flex:none;white-space:nowrap}}
+@media(max-width:800px){.draw-controls{top:62px;left:10px;padding:4px}.draw-control{font-size:11px;padding:8px 11px;min-height:40px}.draw-help{top:164px;bottom:auto;left:12px;max-width:calc(100% - 82px);font-size:11px}}
 /* Keep the canvas free of redundant labels while drafting. */
 .stage-caption{display:none!important}
 /* v0.5.1: Frame beams remain accessible without filling the sidebar. */
