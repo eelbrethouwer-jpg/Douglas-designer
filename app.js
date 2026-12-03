@@ -1063,7 +1063,7 @@ function closeModal(){
 }
 function safeName(){return (project.name||'douglas').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'douglas';}
 function download(name,text,type='application/json'){const b=new Blob([text],{type}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
-function exportProject(){download('douglas-designer-project.json',JSON.stringify(project,null,2));toast('Projectbestand aangemaakt');}
+function exportProject(){download(safeName()+'-project.json',JSON.stringify(project,null,2));toast('Projectbestand aangemaakt');}
 function screenshot(){
   draw();
   const outCanvas=document.createElement('canvas');outCanvas.width=canvas.width;outCanvas.height=canvas.height;
@@ -1277,7 +1277,14 @@ window.addEventListener('keydown',e=>{
   }
   const editing=['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName);
   const key=e.key.toLowerCase();
+  // Met een venster open (zaaglijst, controle, projecten, ruimtefoto) mogen sneltoetsen het ontwerp
+  // erachter niet wijzigen: Delete/Backspace verwijderde anders ongezien de geselecteerde module of balk.
+  if(modalOpen||document.querySelectorAll('#roomCaptureDialog:not(.hidden)').length){
+    if(key==='escape'&&modalOpen)closeModal();
+    return;
+  }
   if((e.metaKey||e.ctrlKey)&&key==='z'&&!editing){e.preventDefault();history(e.shiftKey?'redo':'undo');return;}
+  if((e.metaKey||e.ctrlKey)&&key==='y'&&!editing){e.preventDefault();history('redo');return;}
   if(editing)return;
   if(key==='s'){magnetHeldOff=true;snapHint=null;draw();return;}
   if(key==='escape'){
