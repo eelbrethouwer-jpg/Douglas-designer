@@ -10,7 +10,7 @@ function start(){
  const window={DouglasModel:M,DouglasProjects:require('../projects.js'),DouglasShare:require('../share.js'),DouglasRoom:Room,DouglasSketchGrid:SketchGrid,DouglasDrafting:D,DouglasRoomStudio:{mount(api){this.api=api},refresh(){}},innerWidth:1440,devicePixelRatio:1,addEventListener(n,f){events.set('window:'+n,f)},print(){},confirm(){return true}};
  const context={window,document,localStorage:{getItem(k){return storage.get(k)||null},setItem(k,v){storage.set(k,v)}},navigator:{},location:{protocol:'file:'},Intl,Map,Math,JSON,Date,console,setTimeout,clearTimeout,Blob,URL:{createObjectURL(){return 'blob:test'},revokeObjectURL(){}},confirm(){return true}};
  const src=fs.readFileSync(path.join(__dirname,'../app.js'),'utf8');
- const probe=src.replace(/\}\)\(\);\s*$/,String.raw`window.__test={setView,toScreen,getProject:()=>project,setRoomMove,get camera(){return camera},get mode(){return drawMode},get grid(){return gridSize},get magnet(){return magnetEnabled}};})();`);
+ const probe=src.replace(/\}\)\(\);\s*$/,String.raw`window.__test={setView,toScreen,setSelected,getProject:()=>project,setRoomMove,get camera(){return camera},get mode(){return drawMode},get grid(){return gridSize},get magnet(){return magnetEnabled}};})();`);
  assert.notEqual(probe,src);
  vm.runInNewContext(probe,context,{timeout:10000});
  const click=id=>events.get('document:click')({target:{id,dataset:{},closest(sel){return sel==='button'?this:null;}}});
@@ -133,4 +133,14 @@ test('leeg of ongeldig inspectorveld verandert de balk niet; lengte buiten berei
  assert.equal(b().length,6500);
  assert.match(h.nodes.get('#toast').textContent,/tussen 50 en 6500 mm liggen; aangepast naar 6500 mm/);
  change('length','700');assert.equal(b().length,700);
+});
+test('leeg paneelveld zet maat of positie niet op 0',()=>{
+ const h=start();h.click('newFreeProject');
+ const p=h.api.getProject();p.panels=M.normalizePanels([{id:'pn1',kind:'cladding',x:100,y:200,z:50,w:900,h:700,d:20}]);
+ h.api.setSelected('panel','pn1');
+ const before=JSON.stringify(h.api.getProject().panels);
+ for(const edit of ['x','y','z','w','h','d'])h.events.get('#inspector:change')({target:{dataset:{edit},value:''}});
+ assert.equal(JSON.stringify(h.api.getProject().panels),before);
+ h.events.get('#inspector:change')({target:{dataset:{edit:'w'},value:'1200'}});
+ assert.equal(h.api.getProject().panels[0].w,1200);
 });

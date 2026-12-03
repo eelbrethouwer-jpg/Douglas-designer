@@ -1075,7 +1075,7 @@ function screenshot(){
   outCanvas.toBlob(b=>{if(!b){toast('Afbeelding maken mislukt');return;}const u=URL.createObjectURL(b),a=document.createElement('a');a.download='douglas-ontwerp.png';a.href=u;a.click();setTimeout(()=>URL.revokeObjectURL(u),1500);},'image/png');
 }
 function handleInput(e){const el=e.target,field=el.dataset.edit;const obj=getSelected();if(!field||!obj)return;
-  if(selected?.type==='panel'){const n=['x','y','z','w','h','d'].includes(field)?Number(el.value):el.value;if(typeof n==='number'&&!Number.isFinite(n)){toast('Ongeldige waarde');render();return;}
+  if(selected?.type==='panel'){const n=['x','y','z','w','h','d'].includes(field)?Number(el.value):el.value;if(typeof n==='number'&&(!Number.isFinite(n)||String(el.value).trim()==='')){toast('Vul een getal in (mm); vorige waarde hersteld');render();return;}
     commit(()=>{const i=(project.panels||[]).findIndex(q=>q.id===selected.id);if(i<0)return;project.panels[i]=M.editPanel(project.panels[i],field,n);});return;}
   const isNumeric=['width','x','y','z','length','app_w','app_d','app_h'].includes(field),val=isNumeric?Number(el.value):el.value;
   // Een leeg veld is geen 0: anders werd lengte stilzwijgend 50 mm en X/Y/Z 0 zodra je het veld leegmaakte en wegklikte.
