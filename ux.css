@@ -107,6 +107,10 @@
 .start-projects p { color: #53685b; font-size: 13px; margin: 0; }
 .start-project small { font-weight: 500; }
 .start-actions button { text-align: left; justify-content: flex-start; }
+.start-actions button { display: grid; gap: 2px; padding-top: 8px; padding-bottom: 8px; height: auto; }
+.start-actions button small { font-weight: 500; color: #53685b; font-size: 11px; line-height: 1.4; }
+/* Programmatische focus op een kop (schermwissel) hoeft geen zwart kader; toetsenbordfocus op knoppen blijft zichtbaar. */
+h1[tabindex="-1"]:focus, h2[tabindex="-1"]:focus { outline: none; }
 @media(min-width: 640px) {
  .start-screen { padding-top: 32px; }
  .start-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }
