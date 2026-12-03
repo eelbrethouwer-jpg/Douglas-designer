@@ -31,6 +31,7 @@ function initUI(){
  <div class="room-heading"><h2 id="roomHeading" tabindex="-1">Ruimte</h2><button type="button" class="primary-btn" id="roomContinue" data-phase="design">Naar ontwerp →</button></div>
  <h3 class="room-section-heading">Ruimteafmetingen (mm)</h3>
  <div class="room-fields">${dims.map(([k,v])=>field(k,v)).join('')}</div>
+ <div id="roomInputNote" class="room-warnings room-has-warning hidden" role="status" aria-live="polite"></div>
  <label class="check-row"><input id="roomEnabled" type="checkbox"> 3D-ruimte tonen</label>
  <section class="room-obstacles" aria-labelledby="obstacleHeading">
   <div class="room-heading"><h3 id="obstacleHeading" class="room-section-heading">Obstakels</h3><button type="button" class="outline-btn" id="addObstacle" aria-expanded="false" aria-controls="obstacleForm">＋ Toevoegen</button></div>
@@ -118,10 +119,18 @@ function changeRoom(input){
  const key=input.dataset.room,value=input.value;
  if(key==='rotation'){patchRoom(r=>{r.placement.rotation=Number(value);});return;}
  const placement=key==='x'||key==='z';
+ const label=dims.find(d=>d[0]===key)?.[1]||'Waarde';
+ let note='';
  if(value!==''&&Number.isFinite(Number(value))){
   const n=Math.round(Number(value));
+  const limits=R.dimensionLimits[key];
+  // normalizeRoom begrenst stilzwijgend; zeg dat erbij zodat een ingevoerde maat niet ongemerkt verandert.
+  if(limits&&(n<limits[0]||n>limits[1]))note=label+' moet tussen '+f(limits[0])+' en '+f(limits[1])+' mm liggen; aangepast naar '+f(Math.min(limits[1],Math.max(limits[0],n)))+' mm.';
   patchRoom(r=>{if(placement)r.placement[key]=n;else r[key]=n;});
+ }else if(dims.some(d=>d[0]===key)){
+  note=label+': vul een getal in mm in; vorige waarde hersteld.';
  }
+ const noteEl=$('#roomInputNote');if(noteEl){noteEl.textContent=note;noteEl.classList.toggle('hidden',!note);}
  input.value=placement?room().placement[key]:room()[key];
 }
 function refreshObstacles(r){
@@ -218,7 +227,7 @@ function refresh(){
  document.querySelectorAll('#panel-room [data-room-bool]').forEach(el=>el.checked=r[el.dataset.roomBool]);
  for(const k of ['doorType','drawerType','handle','accessory']){const el=$('#panel-finishes select[data-room="'+k+'"]');if(el)el.value=st[k];}
  const issues=R.warnings(get(),r);
- const warnings=$('#roomWarnings');warnings.textContent=issues.length?'⚠ '+issues.join(' · '):r.enabled?'✓ Keuken past binnen de opgegeven ruimte (geometrische controle).':'De ruimte staat uit.';
+ const warnings=$('#roomWarnings');warnings.textContent=issues.length?'⚠ '+issues.join(' · '):r.enabled?'✓ Keuken past binnen de opgegeven ruimte (geometrische controle).':'De ruimte staat uit. Vink "3D-ruimte tonen" aan om de afmetingen in de 3D-weergave te zien; het bovenaanzicht hieronder toont ze al.';
  warnings.classList.toggle('room-has-warning',issues.length>0);
  refreshObstacles(r);
  updateCollections();
