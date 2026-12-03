@@ -121,3 +121,16 @@ test('Sketch Studio grid controls persist and perspective/parallel changes on-sc
  assert.equal(settings.axes,false);
  assert.equal(settings.parallel,true);
 });
+test('leeg of ongeldig inspectorveld verandert de balk niet; lengte buiten bereik wordt gemeld',()=>{
+ const h=start();h.click('newFreeProject');h.api.setView('front');
+ h.events.get('#scene:pointerdown')(h.pt(300,250));h.events.get('#scene:pointermove')(h.pt(490,250));h.events.get('#scene:pointerup')(h.pt(490,250));
+ const b=()=>h.api.getProject().beams[0],before=JSON.stringify(b());
+ const change=(edit,value)=>h.events.get('#inspector:change')({target:{dataset:{edit},value}});
+ for(const edit of ['length','x','y','z']){change(edit,'');change(edit,'  ');change(edit,'abc');}
+ assert.equal(JSON.stringify(b()),before,'leeg veld mag niets op 0 of 50 zetten');
+ assert.match(h.nodes.get('#toast').textContent,/Vul een getal in/);
+ change('length','99999');
+ assert.equal(b().length,6500);
+ assert.match(h.nodes.get('#toast').textContent,/tussen 50 en 6500 mm liggen; aangepast naar 6500 mm/);
+ change('length','700');assert.equal(b().length,700);
+});

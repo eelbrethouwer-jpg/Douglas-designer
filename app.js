@@ -1078,7 +1078,9 @@ function handleInput(e){const el=e.target,field=el.dataset.edit;const obj=getSel
   if(selected?.type==='panel'){const n=['x','y','z','w','h','d'].includes(field)?Number(el.value):el.value;if(typeof n==='number'&&!Number.isFinite(n)){toast('Ongeldige waarde');render();return;}
     commit(()=>{const i=(project.panels||[]).findIndex(q=>q.id===selected.id);if(i<0)return;project.panels[i]=M.editPanel(project.panels[i],field,n);});return;}
   const isNumeric=['width','x','y','z','length','app_w','app_d','app_h'].includes(field),val=isNumeric?Number(el.value):el.value;
-  if(isNumeric&&!Number.isFinite(val)){toast('Ongeldige waarde');render();return;}
+  // Een leeg veld is geen 0: anders werd lengte stilzwijgend 50 mm en X/Y/Z 0 zodra je het veld leegmaakte en wegklikte.
+  if(isNumeric&&(!Number.isFinite(val)||String(el.value).trim()==='')){toast('Vul een getal in (mm); vorige waarde hersteld');render();return;}
+  if(field==='length'&&(Math.round(val)<50||Math.round(val)>6500))toast('Lengte moet tussen 50 en 6500 mm liggen; aangepast naar '+M.clamp(Math.round(val),50,6500)+' mm');
   commit(()=>{
     if(selected.type==='frame'){if(['name','length','x','y','z','profile'].includes(field))M.editFrameBeam(project,selected.id,{[field]:val});return;}
     if(field==='kind'&&selected.type==='module'&&M.TYPES[val]){obj.kind=val;obj.name=M.TYPES[val].label;obj.width=Math.max(M.TYPES[val].min,obj.width);}
@@ -1094,7 +1096,7 @@ function handleInput(e){const el=e.target,field=el.dataset.edit;const obj=getSel
 function updateSettings(e){const t=e.target,id=t.id;if(!['projectName','projectWidth','projectDepth','projectHeight','stockLength','kerf','beamPrice','countertopCheck','ctThickness','ctSide','ctFront','ctBack'].includes(id))return;
   if(project.plan&&['projectWidth','projectDepth','projectHeight'].includes(id)){render();return;}
   const v=id==='countertopCheck'?t.checked:id==='projectName'?t.value:Number(t.value);
-  if(typeof v==='number'&&!Number.isFinite(v)){render();return;}
+  if(typeof v==='number'&&(!Number.isFinite(v)||String(t.value).trim()==='')){render();return;}
   if(id.startsWith('ct')&&id!=='countertopCheck'){const key={ctThickness:'thickness',ctSide:'overhangSide',ctFront:'overhangFront',ctBack:'overhangBack'}[id];commit(()=>{project.countertopSpec=M.normalizeCountertop({...project.countertopSpec,[key]:v});});render();return;}
   if(id==='projectWidth'){let ok=false;commit(()=>{ok=M.resizeProject(project,v);});if(!ok)toast('Breedte te klein voor gekozen modules');}
   else commit(()=>{const rule={projectName:'name',projectDepth:'depth',projectHeight:'height',stockLength:'stockLength',kerf:'kerf',beamPrice:'beamPrice',countertopCheck:'countertop'};const ranges={depth:[400,2000],height:[400,2500],stockLength:[1000,6500],kerf:[0,10],beamPrice:[0,1000]};const key=rule[id];project[key]=ranges[key]?M.clamp(v,...ranges[key]):v;});
