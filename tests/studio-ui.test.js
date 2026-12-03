@@ -121,3 +121,36 @@ test('Sketch Studio grid controls persist and perspective/parallel changes on-sc
  assert.equal(settings.axes,false);
  assert.equal(settings.parallel,true);
 });
+test('pijltoetsen verplaatsen de geselecteerde balk 5 mm (Shift 50 mm) in de schermrichting en vormen samen één undo-stap',()=>{
+ const h=start();h.click('newFreeProject');h.api.setView('front');
+ const down=h.events.get('window:keydown');
+ const key=(k,extra={})=>{let prevented=false;down({key:k,ctrlKey:false,metaKey:false,altKey:false,shiftKey:false,preventDefault(){prevented=true},...extra});return prevented;};
+ const beam=()=>h.api.getProject().beams[0];
+ // zonder selectie doen pijltoetsen niets en blokkeren ze het scrollen niet
+ assert.equal(key('ArrowRight'),false);
+ h.events.get('#scene:pointerdown')(h.pt(300,250));
+ h.events.get('#scene:pointermove')(h.pt(490,250));
+ h.events.get('#scene:pointerup')(h.pt(490,250));
+ assert.equal(h.api.getProject().beams.length,1);
+ const x0=beam().x,y0=beam().y,z0=beam().z,undo0=h.api.undoCount?.();
+ assert.equal(key('ArrowRight'),true);
+ assert.equal(beam().x,x0+5);
+ key('ArrowRight',{shiftKey:true});
+ assert.equal(beam().x,x0+55);
+ key('ArrowLeft');key('ArrowLeft');
+ assert.equal(beam().x,x0+45);
+ key('ArrowUp');assert.equal(beam().y,y0+5);
+ key('ArrowDown',{shiftKey:true});assert.equal(beam().y,y0-45);
+ key('PageUp');assert.equal(beam().z,z0+5);
+ // één undo herstelt alle snelle opeenvolgende pijlstappen
+ down({key:'z',ctrlKey:true,metaKey:false,altKey:false,shiftKey:false,preventDefault(){}});
+ assert.equal(beam().x,x0);assert.equal(beam().y,y0);assert.equal(beam().z,z0);
+});
+test('pijltoetsen in zijaanzicht verplaatsen in de diepte (z), niet onzichtbaar in x',()=>{
+ const h=start();h.click('newFreeProject');h.api.setView('front');
+ h.events.get('#scene:pointerdown')(h.pt(300,250));h.events.get('#scene:pointermove')(h.pt(490,250));h.events.get('#scene:pointerup')(h.pt(490,250));
+ h.api.setView('side');
+ const down=h.events.get('window:keydown'),b=()=>h.api.getProject().beams[0],x0=b().x,z0=b().z;
+ down({key:'ArrowRight',ctrlKey:false,metaKey:false,altKey:false,shiftKey:false,preventDefault(){}});
+ assert.equal(b().x,x0);assert.equal(Math.abs(b().z-z0),5);
+});

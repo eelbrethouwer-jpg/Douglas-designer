@@ -137,6 +137,29 @@ function showSaveResult(result){
 }
 function persist(){showSaveResult(store.save(project.id,project));}
 function commit(fn){const before=JSON.stringify(project);fn(project);project.width=M.expectedWidth(project);if(JSON.stringify(project)===before)return;undoStack.push(before);if(undoStack.length>40)undoStack.shift();redoStack=[];persist();render();}
+// Pijltoetsen verplaatsen de geselecteerde balk 5 mm (met Shift 50 mm) in de richting die op het scherm zichtbaar is;
+// PageUp/PageDown beweegt in de diepte. Snel opeenvolgende toetsen vormen één stap in de undo-geschiedenis.
+let lastNudge={id:null,at:0,depth:0};
+function nudgeSelectedBeam(key,big){
+  const obj=getSelected();if(!obj)return;
+  const step=big?50:5;let axis,sign;
+  if(key==='pageup'||key==='pagedown'){axis='z';sign=key==='pageup'?1:-1;}
+  else{
+    const dir={arrowleft:[-1,0],arrowright:[1,0],arrowup:[0,-1],arrowdown:[0,1]}[key];
+    const d=dragWorldDelta(dir[0]*100,dir[1]*100,obj);
+    axis=['x','y','z'].reduce((best,a)=>Math.abs(d[a])>Math.abs(d[best])?a:best,'x');
+    if(!Math.abs(d[axis]))return;
+    sign=d[axis]>0?1:-1;
+  }
+  const merge=lastNudge.id===selected.id&&Date.now()-lastNudge.at<800&&undoStack.length===lastNudge.depth&&undoStack.length>0;
+  const before=JSON.stringify(project),next=obj[axis]+sign*step;
+  if(selected.type==='frame')M.editFrameBeam(project,selected.id,{[axis]:next});else obj[axis]=next;
+  project.width=M.expectedWidth(project);
+  if(JSON.stringify(project)===before)return;
+  if(!merge){undoStack.push(before);if(undoStack.length>40)undoStack.shift();redoStack=[];}
+  lastNudge={id:selected.id,at:Date.now(),depth:undoStack.length};
+  persist();render();
+}
 function resetSession(){roomMoveMode=false;multi=[];undoStack=[];redoStack=[];selected=null;setSelected(null,null);toggleDrawMode(false);}
 // Nieuw project aanmaken en openen; het huidige project blijft ongemoeid in de lijst staan.
 function openNewProject(raw,msg,phase='design'){
@@ -1298,6 +1321,7 @@ window.addEventListener('keydown',e=>{
   if(key==='?'){e.preventDefault();$('#shortcutHelp').classList.toggle('hidden');return;}
   const views={'1':'3d','2':'front','3':'side','4':'top','5':'bottom'};
   if(views[key]){setView(views[key]);return;}
+  if((key.startsWith('arrow')||key==='pageup'||key==='pagedown')&&!multi.length&&(selected?.type==='beam'||selected?.type==='frame')&&getSelected()){e.preventDefault();nudgeSelectedBeam(key,e.shiftKey);return;}
   if((key==='delete'||key==='backspace')&&multi.length){e.preventDefault();$('#groupDeleteBtn')?.click();return;}
   if((key==='delete'||key==='backspace')&&selected){e.preventDefault();const b=$('#deleteSelected');if(b)b.click();}
 });
