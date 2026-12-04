@@ -122,6 +122,15 @@ function handleAt(px,py){
   return null;
 }
 
+// Zoomt rond (px,py) zodat het punt onder de aanwijzer op zijn plek blijft; zonder punt rond het midden.
+function zoomAt(factor,px,py,skipDraw){
+  const next=M.clamp(camera.zoom*factor,.35,12),k=next/camera.zoom;
+  if(viewport&&Number.isFinite(px)&&Number.isFinite(py)){
+    const cx=viewport.w/2,cy=viewport.h*.55;
+    camera.panX=px-cx-(px-cx-camera.panX)*k;camera.panY=py-cy-(py-cy-camera.panY)*k;
+  }
+  camera.zoom=next;if(!skipDraw)draw();
+}
 function toast(msg){const el=$('#toast');el.textContent=msg;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2600);}
 function showSaveResult(result){
  lastSaveOk=result.ok;
@@ -1176,9 +1185,9 @@ document.addEventListener('click',e=>{
     case 'csvMaterials':if(MAT){download(safeName()+'-materiaallijst.csv',MAT.toCSV(MAT.build(project,M)),'text/csv;charset=utf-8');}break;
     case 'printBtn':window.print();break;case 'imageBtn':screenshot();break;
     case 'deleteSelected':if(!selected)return;commit(()=>{if(selected.type==='frame'){M.editFrameBeam(project,selected.id,{disabled:true});selected=null;return;}if(selected.type==='module')project.modules=project.modules.filter(m=>m.id!==selected.id);else if(selected.type==='panel'){project.panels=(project.panels||[]).filter(q=>q.id!==selected.id);if(!project.panels.length)delete project.panels;}else project.beams=project.beams.filter(b=>b.id!==selected.id);selected=null;if(!project.modules.length)project.countertop=false;});break;
-    case 'zoomIn':camera.zoom=M.clamp(camera.zoom*1.16,.35,4);draw();break;
-    case 'zoomOut':camera.zoom=M.clamp(camera.zoom/1.16,.35,4);draw();break;
-    case 'resetView':camera.zoom=1;setView('3d');break;
+    case 'zoomIn':zoomAt(1.16);break;
+    case 'zoomOut':zoomAt(1/1.16);break;
+    case 'resetView':camera.zoom=1;setView(currentView);break; // blijft in het huidige aanzicht (voorheen sprong 2D terug naar 3D)
     case 'magnetToggle':
       magnetEnabled=!magnetEnabled;updateDraftControls();draw();break;
     case 'shortcutHelpBtn':$('#shortcutHelp').classList.toggle('hidden');break;
@@ -1334,7 +1343,7 @@ canvas.addEventListener('pointerdown',e=>{
     return;
   }
   // SketchUp-style navigation: Shift+drag or middle mouse pans instead of orbiting.
-  if(e.shiftKey===true||e.button===1){
+  if(e.shiftKey===true||e.button===1||e.button===2){
     pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
     dragging={mode:'pan-camera',startX:e.offsetX,startY:e.offsetY,moved:false};
     return;
@@ -1408,7 +1417,10 @@ canvas.addEventListener('pointerdown',e=>{
   }
 });
 canvas.addEventListener('pointermove',e=>{if(measureMode&&measureData&&measureData.a&&!measureData.fixed){const pt=drawPoint(e.offsetX,e.offsetY);if(pt){measureData.b=pt;draw();}}});
-canvas.addEventListener('pointermove',e=>{if(armedBeamType && pointers.size<2 && (!dragging||dragging.mode==='place-beam'))updatePlacement(e.offsetX,e.offsetY);if(!pointers.has(e.pointerId))return;const before=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY});if(pointers.size===2){const p=[...pointers.values()],dist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);if(pinchDistance>0)camera.zoom=M.clamp(camera.zoom*dist/pinchDistance,.35,4);pinchDistance=dist;draw();return;}if(!dragging)return;
+canvas.addEventListener('pointermove',e=>{if(armedBeamType && pointers.size<2 && (!dragging||dragging.mode==='place-beam'))updatePlacement(e.offsetX,e.offsetY);if(!pointers.has(e.pointerId))return;const before=pointers.get(e.pointerId);pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY});if(pointers.size===2){const p=[...pointers.values()],dist=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);const mid={x:(p[0].x+p[1].x)/2,y:(p[0].y+p[1].y)/2},other=[...pointers].filter(([id])=>id!==e.pointerId).map(([,v])=>v)[0]||before;
+    // Twee vingers: knijpen zoomt rond het midden tussen de vingers en schuiven met beide vingers verplaatst het beeld.
+    if(pinchDistance>0){zoomAt(dist/pinchDistance,mid.x,mid.y,true);camera.panX+=mid.x-(before.x+other.x)/2;camera.panY+=mid.y-(before.y+other.y)/2;}
+    pinchDistance=dist;draw();return;}if(!dragging)return;
   const dx=e.offsetX-before.x,dy=e.offsetY-before.y;if(Math.hypot(e.offsetX-dragging.startX,e.offsetY-dragging.startY)>5)dragging.moved=true;
   if(dragging.mode==='pan-camera'){
     camera.panX+=dx;camera.panY+=dy;draw();return;
@@ -1531,7 +1543,10 @@ canvas.addEventListener('pointerup',pointerEnd);canvas.addEventListener('pointer
   if(!pointers.delete(e.pointerId))return;
   pinchDistance=0;cancelCanvasEdit();
 });
-canvas.addEventListener('wheel',e=>{e.preventDefault();camera.zoom=M.clamp(camera.zoom*(e.deltaY>0?.91:1.1),.35,4);draw();},{passive:false});
+canvas.addEventListener('contextmenu',e=>e.preventDefault()); // rechtermuisknop-slepen verplaatst het beeld
+canvas.addEventListener('wheel',e=>{e.preventDefault();
+  // Zoom naar de muisaanwijzer toe; trackpads sturen kleine deltaY-stappen, een muiswiel grote.
+  const step=M.clamp(e.deltaY,-120,120);zoomAt(Math.exp(-step*(Math.abs(step)<40?.006:.0009)),e.offsetX,e.offsetY);},{passive:false});
 window.addEventListener('resize',()=>{
  const compact=window.innerWidth<=800;
  if(compact!==compactLayout){
