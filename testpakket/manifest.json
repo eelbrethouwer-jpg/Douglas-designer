@@ -4,7 +4,7 @@
   "app": "douglas-designer",
   "repository": "eelbrethouwer-jpg/Douglas-designer",
   "branch": "nacht/testpakket-douglas",
-  "commit": "c073aef604cf15f54a57abac5f4ecac6f1a14d3a",
+  "commit": "5bef597b732d1faf253242f5e45f7c34cff843cb",
   "version": "1.0.0-rc1+nacht",
   "runtime": {
     "node": ">=22",
