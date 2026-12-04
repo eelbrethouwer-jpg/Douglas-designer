@@ -1,0 +1,89 @@
+{
+  "schema": "homehub-testpakket-result/1",
+  "package_id": "douglas-designer-testpakket-1.0.0",
+  "app": "douglas-designer",
+  "repository": "eelbrethouwer-jpg/Douglas-designer",
+  "branch": "nacht/testpakket-douglas",
+  "commit": "c073aef604cf15f54a57abac5f4ecac6f1a14d3a",
+  "version": "1.0.0-rc1+nacht",
+  "profile": "smoke",
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64",
+    "os_release": "6.18.44-fc-v1252",
+    "cpus": 4,
+    "total_mem_mb": 16087
+  },
+  "started_at": "2026-12-04T05:59:33.824Z",
+  "duration_ms": 6535,
+  "target_minutes": 5,
+  "exit_code": 0,
+  "verdict": "geslaagd",
+  "results": [
+    {
+      "id": "ref-zaaglijst",
+      "title": "Referentieproject buitenkeuken: zaaglijst en materiaallijst exact (handmatig afgeleid)",
+      "kind": "unit",
+      "command": "node --test testpakket/tests/ref-zaaglijst.test.js",
+      "timeout_s": 120,
+      "status": "geslaagd",
+      "reason": "",
+      "exit_code": 0,
+      "duration_ms": 163,
+      "max_rss_kb": null,
+      "counts": {
+        "tests": 9,
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0
+      },
+      "output_tail": "TAP version 13\n# Subtest: fixture is exact wat de afleiding beschrijft (12 balken, maten uit coordinaten)\nok 1 - fixture is exact wat de afleiding beschrijft (12 balken, maten uit coordinaten)\n  ---\n  duration_ms: 8.772544\n  type: 'test'\n  ...\n# Subtest: laden behoudt alle balken en instellingen zonder stille wijziging\nok 2 - laden behoudt alle balken en instellingen zonder stille wijziging\n  ---\n  duration_ms: 1.430607\n  type: 'test'\n  ...\n# Subtest: zaaglijst: 5 handelsbalken, indeling en restverlies exact zoals handmatig afgeleid\nok 3 - zaaglijst: 5 handelsbalken, indeling en restverlies exact zoals handmatig afgeleid\n  ---\n  duration_ms: 12.701436\n  type: 'test'\n  ...\n# Subtest: zaaglijst-groepen: aantallen per lengte\nok 4 - zaaglijst-groepen: aantallen per lengte\n  ---\n  duration_ms: 0.615173\n  type: 'test'\n  ...\n# Subtest: grenswaarden zaagsnede en handelslengte (handmatig afgeleid)\nok 5 - grenswaarden zaagsnede en handelslengte (handmatig afgeleid)\n  ---\n  duration_ms: 3.463263\n  type: 'test'\n  ...\n# Subtest: materiaallijst: balken, schroeven, bekleding, olie en totaal exact\nok 6 - materiaallijst: balken, schroeven, bekleding, olie en totaal exact\n  ---\n  duration_ms: 1.383911\n  type: 'test'\n  ...\n# Subtest: materiaallijst onafhankelijk geverifieerd: verbindingen via eigen geometrische orakel\nok 7 - materiaallijst onafhankelijk geverifieerd: verbindingen via eigen geometrische orakel\n  ---\n  duration_ms: 0.950353\n  type: 'test'\n  ...\n# Subtest: instellingen veranderen de uitkomst voorspelbaar (reserve 0 %, 1 schroef, 40 per doos)\nok 8 - instellingen veranderen de uitkomst voorspelbaar (reserve 0 %, 1 schroef, 40 per doos)\n  ---\n  duration_ms: 0.456857\n  type: 'test'\n  ...\n# Subtest: geen constructieberekening: documentatie en controles zijn expliciet\nok 9 - geen constructieberekening: documentatie en controles zijn expliciet\n  ---\n  duration_ms: 0.860133\n  type: 'test'\n  ...\n1..9\n# tests 9\n# suites 0\n# pass 9\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 124.327278\n"
+    },
+    {
+      "id": "opslag-compat",
+      "title": "Opslag: oude formaten, afwijkend bestand, export/import, zelfherstel, volle opslag, prullenbak",
+      "kind": "recovery",
+      "command": "node --test testpakket/tests/opslag-compat.test.js",
+      "timeout_s": 120,
+      "status": "geslaagd",
+      "reason": "",
+      "exit_code": 0,
+      "duration_ms": 171,
+      "max_rss_kb": null,
+      "counts": {
+        "tests": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      "output_tail": "TAP version 13\n# Subtest: legacy v0-opslagitem wordt gemigreerd en blijft als back-up staan\nok 1 - legacy v0-opslagitem wordt gemigreerd en blijft als back-up staan\n  ---\n  duration_ms: 5.163953\n  type: 'test'\n  ...\n# Subtest: afwijkend/toekomstig project: ongeldige waarden worden begrensd, onbekende modules genegeerd, niets crasht\nok 2 - afwijkend/toekomstig project: ongeldige waarden worden begrensd, onbekende modules genegeerd, niets crasht\n  ---\n  duration_ms: 0.921841\n  type: 'test'\n  ...\n# Subtest: referentieproject: opslaan, herladen en export/import behouden alle gegevens\nok 3 - referentieproject: opslaan, herladen en export/import behouden alle gegevens\n  ---\n  duration_ms: 10.835277\n  type: 'test'\n  ...\n# Subtest: beschadigde index: projecten worden uit de projectitems teruggevonden (zelfherstel)\nok 4 - beschadigde index: projecten worden uit de projectitems teruggevonden (zelfherstel)\n  ---\n  duration_ms: 0.796333\n  type: 'test'\n  ...\n# Subtest: volle opslag: save meldt fout, bestaand project blijft ongewijzigd leesbaar\nok 5 - volle opslag: save meldt fout, bestaand project blijft ongewijzigd leesbaar\n  ---\n  duration_ms: 0.686178\n  type: 'test'\n  ...\n# Subtest: verwijderen gaat via prullenbak en kan worden teruggezet\nok 6 - verwijderen gaat via prullenbak en kan worden teruggezet\n  ---\n  duration_ms: 1.98759\n  type: 'test'\n  ...\n1..6\n# tests 6\n# suites 0\n# pass 6\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 134.987748\n"
+    },
+    {
+      "id": "browser-smoke",
+      "title": "Smoke in Chromium: start, voorbeeld, aanzichten, zaaglijst",
+      "kind": "browser",
+      "command": "node --test testpakket/tests/browser/smoke.test.js",
+      "timeout_s": 180,
+      "status": "geslaagd",
+      "reason": "",
+      "exit_code": 0,
+      "duration_ms": 6182,
+      "max_rss_kb": null,
+      "counts": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "output_tail": "TAP version 13\n# Subtest: smoke: app start, voorbeeld openen, alle camerastanden, zaaglijst zonder JS-fouten\nok 1 - smoke: app start, voorbeeld openen, alle camerastanden, zaaglijst zonder JS-fouten\n  ---\n  duration_ms: 6066.9829\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 6139.873309\n"
+    }
+  ],
+  "totals": {
+    "passed": 3,
+    "failed": 0,
+    "not_run": 0,
+    "manual": 0
+  },
+  "note": "Lokaal pakketresultaat; geen onafhankelijke validatie. Een niet-uitgevoerde test is geen geslaagde test."
+}

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+ <testsuite name="douglas-designer-testpakket-1.0.0:full" tests="7" failures="0" skipped="0" time="331.403">
+  <testcase classname="douglas-designer.unit" name="ref-zaaglijst" time="0.122"></testcase>
+  <testcase classname="douglas-designer.recovery" name="opslag-compat" time="0.103"></testcase>
+  <testcase classname="douglas-designer.browser" name="browser-smoke" time="5.934"></testcase>
+  <testcase classname="douglas-designer.unit" name="bestaande-unit" time="47.193"></testcase>
+  <testcase classname="douglas-designer.browser" name="browser-routes" time="130.140"></testcase>
+  <testcase classname="douglas-designer.security" name="browser-layout-negatief" time="44.872"></testcase>
+  <testcase classname="douglas-designer.e2e" name="bestaande-e2e" time="102.952"></testcase>
+ </testsuite>
+</testsuites>

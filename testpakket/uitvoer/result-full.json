@@ -1,0 +1,165 @@
+{
+  "schema": "homehub-testpakket-result/1",
+  "package_id": "douglas-designer-testpakket-1.0.0",
+  "app": "douglas-designer",
+  "repository": "eelbrethouwer-jpg/Douglas-designer",
+  "branch": "nacht/testpakket-douglas",
+  "commit": "c073aef604cf15f54a57abac5f4ecac6f1a14d3a",
+  "version": "1.0.0-rc1+nacht",
+  "profile": "full",
+  "environment": {
+    "node": "v22.23.5",
+    "platform": "linux",
+    "arch": "x64",
+    "os_release": "6.18.44-fc-v1252",
+    "cpus": 4,
+    "total_mem_mb": 16087
+  },
+  "started_at": "2026-12-04T06:02:47.771Z",
+  "duration_ms": 331403,
+  "target_minutes": 45,
+  "exit_code": 0,
+  "verdict": "geslaagd",
+  "results": [
+    {
+      "id": "ref-zaaglijst",
+      "title": "Referentieproject buitenkeuken: zaaglijst en materiaallijst exact (handmatig afgeleid)",
+      "kind": "unit",
+      "command": "node --test testpakket/tests/ref-zaaglijst.test.js",
+      "timeout_s": 120,
+      "status": "geslaagd",
+      "reason": "",
+      "exit_code": 0,
+      "duration_ms": 122,
+      "max_rss_kb": null,
+      "counts": {
+        "tests": 9,
+        "passed": 9,
+        "failed": 0,
+        "skipped": 0
+      },
+      "output_tail": "TAP version 13\n# Subtest: fixture is exact wat de afleiding beschrijft (12 balken, maten uit coordinaten)\nok 1 - fixture is exact wat de afleiding beschrijft (12 balken, maten uit coordinaten)\n  ---\n  duration_ms: 2.297912\n  type: 'test'\n  ...\n# Subtest: laden behoudt alle balken en instellingen zonder stille wijziging\nok 2 - laden behoudt alle balken en instellingen zonder stille wijziging\n  ---\n  duration_ms: 1.263845\n  type: 'test'\n  ...\n# Subtest: zaaglijst: 5 handelsbalken, indeling en restverlies exact zoals handmatig afgeleid\nok 3 - zaaglijst: 5 handelsbalken, indeling en restverlies exact zoals handmatig afgeleid\n  ---\n  duration_ms: 7.247136\n  type: 'test'\n  ...\n# Subtest: zaaglijst-groepen: aantallen per lengte\nok 4 - zaaglijst-groepen: aantallen per lengte\n  ---\n  duration_ms: 0.474951\n  type: 'test'\n  ...\n# Subtest: grenswaarden zaagsnede en handelslengte (handmatig afgeleid)\nok 5 - grenswaarden zaagsnede en handelslengte (handmatig afgeleid)\n  ---\n  duration_ms: 1.648869\n  type: 'test'\n  ...\n# Subtest: materiaallijst: balken, schroeven, bekleding, olie en totaal exact\nok 6 - materiaallijst: balken, schroeven, bekleding, olie en totaal exact\n  ---\n  duration_ms: 1.18589\n  type: 'test'\n  ...\n# Subtest: materiaallijst onafhankelijk geverifieerd: verbindingen via eigen geometrische orakel\nok 7 - materiaallijst onafhankelijk geverifieerd: verbindingen via eigen geometrische orakel\n  ---\n  duration_ms: 0.882527\n  type: 'test'\n  ...\n# Subtest: instellingen veranderen de uitkomst voorspelbaar (reserve 0 %, 1 schroef, 40 per doos)\nok 8 - instellingen veranderen de uitkomst voorspelbaar (reserve 0 %, 1 schroef, 40 per doos)\n  ---\n  duration_ms: 0.434097\n  type: 'test'\n  ...\n# Subtest: geen constructieberekening: documentatie en controles zijn expliciet\nok 9 - geen constructieberekening: documentatie en controles zijn expliciet\n  ---\n  duration_ms: 0.930013\n  type: 'test'\n  ...\n1..9\n# tests 9\n# suites 0\n# pass 9\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 78.483793\n"
+    },
+    {
+      "id": "opslag-compat",
+      "title": "Opslag: oude formaten, afwijkend bestand, export/import, zelfherstel, volle opslag, prullenbak",
+      "kind": "recovery",
+      "command": "node --test testpakket/tests/opslag-compat.test.js",
+      "timeout_s": 120,
+      "status": "geslaagd",
+      "reason": "",
+      "exit_code": 0,
+      "duration_ms": 103,
+      "max_rss_kb": null,
+      "counts": {
+        "tests": 6,
+        "passed": 6,
+        "failed": 0,
+        "skipped": 0
+      },
+      "output_tail": "TAP version 13\n# Subtest: legacy v0-opslagitem wordt gemigreerd en blijft als back-up staan\nok 1 - legacy v0-opslagitem wordt gemigreerd en blijft als back-up staan\n  ---\n  duration_ms: 3.887376\n  type: 'test'\n  ...\n# Subtest: afwijkend/toekomstig project: ongeldige waarden worden begrensd, onbekende modules genegeerd, niets crasht\nok 2 - afwijkend/toekomstig project: ongeldige waarden worden begrensd, onbekende modules genegeerd, niets crasht\n  ---\n  duration_ms: 0.724127\n  type: 'test'\n  ...\n# Subtest: referentieproject: opslaan, herladen en export/import behouden alle gegevens\nok 3 - referentieproject: opslaan, herladen en export/import behouden alle gegevens\n  ---\n  duration_ms: 8.539932\n  type: 'test'\n  ...\n# Subtest: beschadigde index: projecten worden uit de projectitems teruggevonden (zelfherstel)\nok 4 - beschadigde index: projecten worden uit de projectitems teruggevonden (zelfherstel)\n  ---\n  duration_ms: 0.787633\n  type: 'test'\n  ...\n# Subtest: volle opslag: save meldt fout, bestaand project blijft ongewijzigd leesbaar\nok 5 - volle opslag: save meldt fout, bestaand project blijft ongewijzigd leesbaar\n  ---\n  duration_ms: 0.750835\n  type: 'test'\n  ...\n# Subtest: verwijderen gaat via prullenbak en kan worden teruggezet\nok 6 - verwijderen gaat via prullenbak en kan worden teruggezet\n  ---\n  duration_ms: 1.705381\n  type: 'test'\n  ...\n1..6\n# tests 6\n# suites 0\n# pass 6\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 71.948226\n"
+    },
+    {
+      "id": "browser-smoke",
+      "title": "Smoke in Chromium: start, voorbeeld, aanzichten, zaaglijst",
+      "kind": "browser",
+      "command": "node --test testpakket/tests/browser/smoke.test.js",
+      "timeout_s": 180,
+      "status": "geslaagd",
+      "reason": "",
+      "exit_code": 0,
+      "duration_ms": 5934,
+      "max_rss_kb": null,
+      "counts": {
+        "tests": 1,
+        "passed": 1,
+        "failed": 0,
+        "skipped": 0
+      },
+      "output_tail": "TAP version 13\n# Subtest: smoke: app start, voorbeeld openen, alle camerastanden, zaaglijst zonder JS-fouten\nok 1 - smoke: app start, voorbeeld openen, alle camerastanden, zaaglijst zonder JS-fouten\n  ---\n  duration_ms: 5840.134244\n  type: 'test'\n  ...\n1..1\n# tests 1\n# suites 0\n# pass 1\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 5901.973365\n"
+    },
+    {
+      "id": "bestaande-unit",
+      "title": "Bestaande suite tests/*.test.js (inclusief bestaande browsertests)",
+      "kind": "unit",
+      "command": "node testpakket/tests/run-bestaande-unit.cjs",
+      "timeout_s": 900,
+      "status": "geslaagd",
+      "reason": "",
+      "exit_code": 0,
+      "duration_ms": 47193,
+      "max_rss_kb": null,
+      "counts": {
+        "tests": 209,
+        "passed": 209,
+        "failed": 0,
+        "skipped": 0
+      },
+      "output_tail": "… mm grid, axes and perspective\n  ---\n  duration_ms: 2.309004\n  type: 'test'\n  ...\n# Subtest: in a 4x3 meter room guide geometry coincides with exact floor and wall dimensions\nok 183 - in a 4x3 meter room guide geometry coincides with exact floor and wall dimensions\n  ---\n  duration_ms: 1.105304\n  type: 'test'\n  ...\n# Subtest: grid on/off and axes/vertical-wall toggles are independent\nok 184 - grid on/off and axes/vertical-wall toggles are independent\n  ---\n  duration_ms: 0.501461\n  type: 'test'\n  ...\n# Subtest: grid density adapts to 20m outdoor environments without excess geometry\nok 185 - grid density adapts to 20m outdoor environments without excess geometry\n  ---\n  duration_ms: 1.570571\n  type: 'test'\n  ...\n# Subtest: grid geometry does not mutate project or measured timber dimensions\nok 186 - grid geometry does not mutate project or measured timber dimensions\n  ---\n  duration_ms: 1.192073\n  type: 'test'\n  ...\n# Subtest: startkeuzes leggen uit wat ze doen en houden hun id\nok 187 - startkeuzes leggen uit wat ze doen en houden hun id\n  ---\n  duration_ms: 1.351737\n  type: 'test'\n  ...\n# Subtest: programmatische kopfocus toont geen kader\nok 188 - programmatische kopfocus toont geen kader\n  ---\n  duration_ms: 0.269738\n  type: 'test'\n  ...\n# Subtest: startontwerpen en hervatten in Chrome desktop\nok 189 - startontwerpen en hervatten in Chrome desktop\n  ---\n  duration_ms: 11756.030692\n  type: 'test'\n  ...\n# Subtest: startontwerpen en hervatten in Chrome 390 × 844\nok 190 - startontwerpen en hervatten in Chrome 390 × 844\n  ---\n  duration_ms: 11927.163852\n  type: 'test'\n  ...\n# Subtest: studio initializes drafting precision and direct controls\nok 191 - studio initializes drafting precision and direct controls\n  ---\n  duration_ms: 59.947361\n  type: 'test'\n  ...\n# Subtest: hotkeys activate 2D drawing, select and orthographic views\nok 192 - hotkeys activate 2D drawing, select and orthographic views\n  ---\n  duration_ms: 73.303384\n  type: 'test'\n  ...\n# Subtest: 2D Shift+drag pans the drawing rather than orbiting; plain drag on empty space is a selection frame\nok 193 - 2D Shift+drag pans the drawing rather than orbiting; plain drag on empty space is a selection frame\n  ---\n  duration_ms: 24.407878\n  type: 'test'\n  ...\n# Subtest: 3D dragging empty canvas still orbits the kitchen\nok 194 - 3D dragging empty canvas still orbits the kitchen\n  ---\n  duration_ms: 21.9414\n  type: 'test'\n  ...\n# Subtest: drawn beam obeys current grid and remains in the cut list\nok 195 - drawn beam obeys current grid and remains in the cut list\n  ---\n  duration_ms: 21.401401\n  type: 'test'\n  ...\n# Subtest: top view drag moves entire kitchen in room coordinates without changing the cutlist\nok 196 - top view drag moves entire kitchen in room coordinates without changing the cutlist\n  ---\n  duration_ms: 64.110605\n  type: 'test'\n  ...\n# Subtest: SketchUp style Shift-drag pans the live 3D view without changing geometry\nok 197 - SketchUp style Shift-drag pans the live 3D view without changing geometry\n  ---\n  duration_ms: 30.948143\n  type: 'test'\n  ...\n# Subtest: real app commit passes its live project to room photo and material callbacks\nok 198 - real app commit passes its live project to room photo and material callbacks\n  ---\n  duration_ms: 62.623183\n  type: 'test'\n  ...\n# Subtest: Sketch Studio grid controls persist and perspective/parallel changes on-screen projection\nok 199 - Sketch Studio grid controls persist and perspective/parallel changes on-screen projection\n  ---\n  duration_ms: 38.319075\n  type: 'test'\n  ...\n# Subtest: muiswiel zoomt naar de aanwijzer toe: het punt eronder blijft op zijn plek; bereik loopt tot 12x\nok 200 - muiswiel zoomt naar de aanwijzer toe: het punt eronder blijft op zijn plek; bereik loopt tot 12x\n  ---\n  duration_ms: 49.724605\n  type: 'test'\n  ...\n# Subtest: beeld herstellen (⟳) blijft in het huidige aanzicht en herstelt zoom en positie\nok 201 - beeld herstellen (⟳) blijft in het huidige aanzicht en herstelt zoom en positie\n  ---\n  duration_ms: 16.515399\n  type: 'test'\n  ...\n# Subtest: leeg of ongeldig inspectorveld verandert de balk niet; lengte buiten bereik wordt gemeld\nok 202 - leeg of ongeldig inspectorveld verandert de balk niet; lengte buiten bereik wordt gemeld\n  ---\n  duration_ms: 25.835541\n  type: 'test'\n  ...\n# Subtest: leeg paneelveld zet maat of positie niet op 0\nok 203 - leeg paneelveld zet maat of positie niet op 0\n  ---\n  duration_ms: 14.611578\n  type: 'test'\n  ...\n# Subtest: pijltoetsen verplaatsen de geselecteerde balk 5 mm (Shift 50 mm) in de schermrichting en vormen samen één undo-stap\nok 204 - pijltoetsen verplaatsen de geselecteerde balk 5 mm (Shift 50 mm) in de schermrichting en vormen samen één undo-stap\n  ---\n  duration_ms: 22.130843\n  type: 'test'\n  ...\n# Subtest: pijltoetsen in zijaanzicht verplaatsen in de diepte (z), niet onzichtbaar in x\nok 205 - pijltoetsen in zijaanzicht verplaatsen in de diepte (z), niet onzichtbaar in x\n  ---\n  duration_ms: 19.183606\n  type: 'test'\n  ...\n# Subtest: countertop is tiled into depth-sortable opaque faces, including when tilted\nok 206 - countertop is tiled into depth-sortable opaque faces, including when tilted\n  ---\n  duration_ms: 65.673196\n  type: 'test'\n  ...\n# Subtest: moving the same beam twice recalculates fit and cut length on each drop\nok 207 - moving the same beam twice recalculates fit and cut length on each drop\n  ---\n  duration_ms: 32.192504\n  type: 'test'\n  ...\n# Subtest: onderbroken balkverplaatsing via pointercancel herstelt de oorspronkelijke positie\nok 208 - onderbroken balkverplaatsing via pointercancel herstelt de oorspronkelijke positie\n  ---\n  duration_ms: 23.773423\n  type: 'test'\n  ...\n# Subtest: onderbroken balkverplaatsing via pinch herstelt de oorspronkelijke positie\nok 209 - onderbroken balkverplaatsing via pinch herstelt de oorspronkelijke positie\n  ---\n  duration_ms: 18.297013\n  type: 'test'\n  ...\n1..209\n# tests 209\n# suites 0\n# pass 209\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 47129.918613\n"
+    },
+    {
+      "id": "browser-routes",
+      "title": "Gebruikersroutes in Chromium: desktop, tablet-landscape, iPhone-emulatie",
+      "kind": "browser",
+      "command": "node --test testpakket/tests/browser/routes.test.js",
+      "timeout_s": 900,
+      "status": "geslaagd",
+      "reason": "",
+      "exit_code": 0,
+      "duration_ms": 130140,
+      "max_rss_kb": null,
+      "counts": {
+        "tests": 21,
+        "passed": 21,
+        "failed": 0,
+        "skipped": 0
+      },
+      "output_tail": "TAP version 13\n# Subtest: [desktop] nieuw project, hervatten en gegevens blijven na herladen\nok 1 - [desktop] nieuw project, hervatten en gegevens blijven na herladen\n  ---\n  duration_ms: 7582.114524\n  type: 'test'\n  ...\n# Subtest: [desktop] ruimteafmetingen: invoer, begrenzing met melding, leeg veld herstelt\nok 2 - [desktop] ruimteafmetingen: invoer, begrenzing met melding, leeg veld herstelt\n  ---\n  duration_ms: 4394.811574\n  type: 'test'\n  ...\n# Subtest: [desktop] obstakels: toevoegen, buiten ruimte waarschuwen, bewerken, verwijderen\nok 3 - [desktop] obstakels: toevoegen, buiten ruimte waarschuwen, bewerken, verwijderen\n  ---\n  duration_ms: 5285.500811\n  type: 'test'\n  ...\n# Subtest: [desktop] referentieproject importeren: zaaglijst, materiaallijst en export komen overeen met de handmatige afleiding\nok 4 - [desktop] referentieproject importeren: zaaglijst, materiaallijst en export komen overeen met de handmatige afleiding\n  ---\n  duration_ms: 5722.044087\n  type: 'test'\n  ...\n# Subtest: [desktop] bestaande opslag blijft leesbaar: oud formaat, afwijkend bestand, ongeldig bestand\nok 5 - [desktop] bestaande opslag blijft leesbaar: oud formaat, afwijkend bestand, ongeldig bestand\n  ---\n  duration_ms: 6660.525009\n  type: 'test'\n  ...\n# Subtest: [desktop] balken: tekenen, selecteren, verplaatsen, draaien, afmeting, snapping, undo/redo, opslaan\nok 6 - [desktop] balken: tekenen, selecteren, verplaatsen, draaien, afmeting, snapping, undo/redo, opslaan\n  ---\n  duration_ms: 7367.757663\n  type: 'test'\n  ...\n# Subtest: [desktop] snapping: magneet legt beginpunt exact op het eind van een balk; raster rondt af; S-toets/uit schakelt magneet\nok 7 - [desktop] snapping: magneet legt beginpunt exact op het eind van een balk; raster rondt af; S-toets/uit schakelt magneet\n  ---\n  duration_ms: 5752.775278\n  type: 'test'\n  ...\n# Subtest: [desktop] 3D-camera: zoom naar aanwijzer, orbit, aanzichten en reset veranderen het beeld\nok 8 - [desktop] 3D-camera: zoom naar aanwijzer, orbit, aanzichten en reset veranderen het beeld\n  ---\n  duration_ms: 7655.071731\n  type: 'test'\n  ...\n# Subtest: [tablet] nieuw project, hervatten en gegevens blijven na herladen\nok 9 - [tablet] nieuw project, hervatten en gegevens blijven na herladen\n  ---\n  duration_ms: 7454.331383\n  type: 'test'\n  ...\n# Subtest: [tablet] ruimteafmetingen: invoer, begrenzing met melding, leeg veld herstelt\nok 10 - [tablet] ruimteafmetingen: invoer, begrenzing met melding, leeg veld herstelt\n  ---\n  duration_ms: 4060.892351\n  type: 'test'\n  ...\n# Subtest: [tablet] obstakels: toevoegen, buiten ruimte waarschuwen, bewerken, verwijderen\nok 11 - [tablet] obstakels: toevoegen, buiten ruimte waarschuwen, bewerken, verwijderen\n  ---\n  duration_ms: 5281.08633\n  type: 'test'\n  ...\n# Subtest: [tablet] referentieproject importeren: zaaglijst, materiaallijst en export komen overeen met de handmatige afleiding\nok 12 - [tablet] referentieproject importeren: zaaglijst, materiaallijst en export komen overeen met de handmatige afleiding\n  ---\n  duration_ms: 5687.04908\n  type: 'test'\n  ...\n# Subtest: [tablet] bestaande opslag blijft leesbaar: oud formaat, afwijkend bestand, ongeldig bestand\nok 13 - [tablet] bestaande opslag blijft leesbaar: oud formaat, afwijkend bestand, ongeldig bestand\n  ---\n  duration_ms: 6742.621692\n  type: 'test'\n  ...\n# Subtest: [tablet] balken: tekenen, selecteren, verplaatsen, draaien, afmeting, snapping, undo/redo, opslaan\nok 14 - [tablet] balken: tekenen, selecteren, verplaatsen, draaien, afmeting, snapping, undo/redo, opslaan\n  ---\n  duration_ms: 7424.015952\n  type: 'test'\n  ...\n# Subtest: [tablet] snapping: magneet legt beginpunt exact op het eind van een balk; raster rondt af; S-toets/uit schakelt magneet\nok 15 - [tablet] snapping: magneet legt beginpunt exact op het eind van een balk; raster rondt af; S-toets/uit schakelt magneet\n  ---\n  duration_ms: 5744.259536\n  type: 'test'\n  ...\n# Subtest: [tablet] 3D-camera: zoom naar aanwijzer, orbit, aanzichten en reset veranderen het beeld\nok 16 - [tablet] 3D-camera: zoom naar aanwijzer, orbit, aanzichten en reset veranderen het beeld\n  ---\n  duration_ms: 7651.660009\n  type: 'test'\n  ...\n# Subtest: [iphone] nieuw project, hervatten en gegevens blijven na herladen\nok 17 - [iphone] nieuw project, hervatten en gegevens blijven na herladen\n  ---\n  duration_ms: 7586.198414\n  type: 'test'\n  ...\n# Subtest: [iphone] ruimteafmetingen: invoer, begrenzing met melding, leeg veld herstelt\nok 18 - [iphone] ruimteafmetingen: invoer, begrenzing met melding, leeg veld herstelt\n  ---\n  duration_ms: 4155.875721\n  type: 'test'\n  ...\n# Subtest: [iphone] obstakels: toevoegen, buiten ruimte waarschuwen, bewerken, verwijderen\nok 19 - [iphone] obstakels: toevoegen, buiten ruimte waarschuwen, bewerken, verwijderen\n  ---\n  duration_ms: 5298.408231\n  type: 'test'\n  ...\n# Subtest: [iphone] referentieproject importeren: zaaglijst, materiaallijst en export komen overeen met de handmatige afleiding\nok 20 - [iphone] referentieproject importeren: zaaglijst, materiaallijst en export komen overeen met de handmatige afleiding\n  ---\n  duration_ms: 5747.902011\n  type: 'test'\n  ...\n# Subtest: [iphone] bestaande opslag blijft leesbaar: oud formaat, afwijkend bestand, ongeldig bestand\nok 21 - [iphone] bestaande opslag blijft leesbaar: oud formaat, afwijkend bestand, ongeldig bestand\n  ---\n  duration_ms: 6791.982253\n  type: 'test'\n  ...\n1..21\n# tests 21\n# suites 0\n# pass 21\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 130105.852376\n"
+    },
+    {
+      "id": "browser-layout-negatief",
+      "title": "Layout per viewport, foutpaden, beveiliging (XSS), prestaties",
+      "kind": "security",
+      "command": "node --test testpakket/tests/browser/layout-negatief.test.js",
+      "timeout_s": 600,
+      "status": "geslaagd",
+      "reason": "",
+      "exit_code": 0,
+      "duration_ms": 44872,
+      "max_rss_kb": null,
+      "counts": {
+        "tests": 8,
+        "passed": 8,
+        "failed": 0,
+        "skipped": 0
+      },
+      "output_tail": "TAP version 13\n# Subtest: [iphone] layout: geen horizontale scroll, modals passen, werkbalk/zoomknoppen overlappen niet\nok 1 - [iphone] layout: geen horizontale scroll, modals passen, werkbalk/zoomknoppen overlappen niet\n  ---\n  duration_ms: 6987.741843\n  type: 'test'\n  ...\n# Subtest: [tablet] layout: geen horizontale scroll, modals passen, werkbalk/zoomknoppen overlappen niet\nok 2 - [tablet] layout: geen horizontale scroll, modals passen, werkbalk/zoomknoppen overlappen niet\n  ---\n  duration_ms: 6705.740413\n  type: 'test'\n  ...\n# Subtest: [desktop] layout: geen horizontale scroll, modals passen, werkbalk/zoomknoppen overlappen niet\nok 3 - [desktop] layout: geen horizontale scroll, modals passen, werkbalk/zoomknoppen overlappen niet\n  ---\n  duration_ms: 6750.790399\n  type: 'test'\n  ...\n# Subtest: negatief: Delete/Backspace achter een open venster wijzigt het ontwerp niet (regressie)\nok 4 - negatief: Delete/Backspace achter een open venster wijzigt het ontwerp niet (regressie)\n  ---\n  duration_ms: 5118.781586\n  type: 'test'\n  ...\n# Subtest: beveiliging: HTML in namen wordt nooit uitgevoerd (project, module, balk, obstakel)\nok 5 - beveiliging: HTML in namen wordt nooit uitgevoerd (project, module, balk, obstakel)\n  ---\n  duration_ms: 5928.375485\n  type: 'test'\n  ...\n# Subtest: foutpad: opslag vol -> duidelijke melding, geen dataverlies in beeld, herstel via Opnieuw opslaan\nok 6 - foutpad: opslag vol -> duidelijke melding, geen dataverlies in beeld, herstel via Opnieuw opslaan\n  ---\n  duration_ms: 4700.801047\n  type: 'test'\n  ...\n# Subtest: foutpad: te groot importbestand en niet-Douglas JSON worden geweigerd zonder projecten te wijzigen\nok 7 - foutpad: te groot importbestand en niet-Douglas JSON worden geweigerd zonder projecten te wijzigen\n  ---\n  duration_ms: 4628.10858\n  type: 'test'\n  ...\n# GEMETEN: import en eerste render van 100 balken: 126 ms\n# GEMETEN: 4 aanzichten + zaaglijst bij 100 balken: 477 ms\n# Subtest: prestaties: project met 100 balken opent en tekent binnen ruime grenzen (gemeten, niet verzonnen)\nok 8 - prestaties: project met 100 balken opent en tekent binnen ruime grenzen (gemeten, niet verzonnen)\n  ---\n  duration_ms: 3938.033501\n  type: 'test'\n  ...\n1..8\n# tests 8\n# suites 0\n# pass 8\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 44837.893616\n"
+    },
+    {
+      "id": "bestaande-e2e",
+      "title": "Bestaande Chrome-e2e tools/e2e.js (107 controles)",
+      "kind": "e2e",
+      "command": "node testpakket/tests/run-bestaand-e2e.cjs",
+      "timeout_s": 900,
+      "status": "geslaagd",
+      "reason": "",
+      "exit_code": 0,
+      "duration_ms": 102952,
+      "max_rss_kb": null,
+      "counts": {
+        "tests": 107,
+        "passed": 107,
+        "failed": 0,
+        "skipped": 0
+      },
+      "output_tail": "\nstart: welkomstscherm, voorbeeld openen, drie camerastanden zonder fouten\n  PASS welkomstscherm zichtbaar\n  PASS 28 zaagstukken\n  PASS geen JS-fouten\n\nprojecten: migratie van oud opslagitem, nieuw/dupliceren/hernoemen/verwijderen/terugzetten\n  PASS oud project overgenomen als actief project\n  PASS oud opslagitem onaangeroerd\n  PASS projectenoverzicht toont 1 project\n  PASS voorbeeld is NIEUW project; oud project blijft bestaan\n  PASS hernoemen werkt\n  PASS dupliceren geeft 3 projecten\n  PASS kopie wordt niet actief (actief project blijft het geopende project)\n  PASS verwijderen: 2 over, 1 in prullenbak\n  PASS terugzetten: weer 3 projecten\n  PASS geen JS-fouten\n\nbewerken blijft bewaard na herladen; wisselen tussen projecten behoudt beide\n  PASS nieuw project actief\n  PASS na herladen: zelfde actieve project\n  PASS Keuken A bleef bestaan\n  PASS wisselen naar Keuken A: 28 zaagstukken\n  PASS geen JS-fouten\n\nzaaglijst, materiaallijst en bouwdocument\n  PASS materiaallijst aanwezig\n  PASS prijs opgeslagen in project\n  PASS 3 tekeningen\n  PASS onderdelenlijst 28 stuks\n  PASS geen JS-fouten\n\noverkapping van startontwerp tot zaagplan en bouwdocument\n  PASS 12 handelsbalken voor 14 zaagstukken\n  PASS 10 te lange stukken gemeld in zaaglijst\n  PASS dezelfde waarschuwing in printbaar bouwdocument\n  PASS herstelde handelslengte na heropenen\n  PASS geen JS-fouten\n\nprofiel, werkblad en apparaatmaten bewerken\n  PASS profiel opgeslagen als frame-override\n  PASS werkbladdikte opgeslagen\n  PASS waarschuwing: apparaat past niet\n  PASS geen JS-fouten\n\ndelen: link naar project en terug als nieuw project (zonder foto)\n  PASS deelvenster open\n  PASS link wordt gemaakt\n  PASS link bevat geen foto-data en blijft kort\n  PASS ontvangstscherm toont project\n  PASS nog niets toegepast zonder bevestiging\n  PASS hash is opgeschoond\n  PASS project als nieuw project toegevoegd\n  PASS kapotte link: duidelijke melding, geen crash\n  PASS geen JS-fouten\n\naanleveren (telefoon → laptop): foto + maten → bestand → import → toegepast\n  PASS testfoto is groot (>400 kB)\n  PASS foto verschijnt, verkleind tot geldige JPEG ≤ 450k tekens\n  PASS invoer blijft staan na foto toevoegen\n  PASS bestand opgeslagen\n  PASS bestand is een geldige aanlevering met 1 foto en maten\n  PASS ontvangstscherm toont maten en foto\n  PASS nog niet toegepast\n  PASS ruimtematen en 3D-ruimte toegepast\n  PASS foto is ruimtefoto en staat bij referenties\n  PASS zaaglijst ongewijzigd door aanlevering (28 stuks)\n  PASS ongeldige aanlevering geweigerd met melding\n  PASS geen JS-fouten\n\nmodelleren: afstand meten met de muis en reeks kopiëren (met undo)\n  PASS meetmodus actief in 2D-aanzicht\n  PASS meting getoond en plausibel (100–5000 mm)\n  PASS Esc stopt het meten\n  PASS meten wijzigt het ontwerp niet\n  PASS reeks-gereedschap zichtbaar\n  PASS 3 vrije kopieën, zaaglijst 31 stuks\n  PASS undo herstelt 28 stuks\n  PASS geen JS-fouten\n\nmodelleren: kaderselectie en groep verplaatsen (met undo)\n  PASS groepsselectie getoond\n  PASS meer dan 20 balken geselecteerd\n  PASS groep numeriek verplaatst (frameEdits aangepast)\n  PASS undo herstelt\n  PASS Esc heft selectie op\n  PASS geen JS-fouten\n\nfoto-achtergrond: foto kiezen, tonen in aanzicht, verslepen, schaal, ontwerp bouwen en undo\n  PASS foto-dialoog opent\n  PASS foto opgeslagen als JPEG in project\n  PASS foto zichtbaar achter het ontwerp in Voor-aanzicht\n  PASS foto verplaatst met slepen\n  PASS foto verborgen in ander aanzicht\n  PASS breedte aanpasbaar\n  PASS undo herstelt breedte\n  PASS foto verwijderen\n  PASS geen JS-fouten\n\n3D-scan: .glb importeren, tonen, schalen, bewaren na herladen, verwijderen\n  PASS scan-dialoog opent\n  PASS scan in project, schaal herkend als meters (1000)\n  PASS scan is getekend op het canvas\n  PASS afmetingen kloppen (5000 × 4000, 2500 hoog)\n  PASS ook zichtbaar in voor-aanzicht\n  PASS schaal aanpasbaar: afmetingen verdubbeld\n  PASS undo herstelt de schaal\n  PASS scan blijft na herladen (IndexedDB)\n  PASS scan verwijderd\n  PASS geen JS-fouten\n\nplattegrond-schets: blok en lijn tekenen, vergroten/verkleinen, verplaatsen, undo, naar 3D\n  PASS schetsvenster open met tekenvlak\n  PASS start leeg\n  PASS blok getekend en geselecteerd (maten op raster 100)\n  PASS na tekenen terug naar selecteren\n  PASS groter gemaakt met de greep\n  PASS kleiner met de linkerbovenhoek, rechterkant blijft staan\n  PASS blok verplaatst, maat gelijk\n  PASS lijn haaks getekend\n  PASS Ctrl+Z haalt de lijn weg\n  PASS Ctrl+Y zet de lijn terug\n  PASS schets wordt bewaard als concept\n  PASS voorbeeld kapschuur geladen (3 zones)\n  PASS schetsvenster dicht en nieuw project 9.000 × 6.500 mm\n  PASS berging heeft lessenaarsdak: daksparren, dakplaat en schuine wand in het project\n  PASS materiaallijst bevat dakbeplating en daksparren\n  PASS heropenen toont bewaarde schets\n  PASS berging heeft in de schets een dak (hoog achter)\n  PASS dakkeuze in het zijpaneel past de zone aan\n  PASS plat dak: dak weg uit de zone\n  PASS Esc sluit het schetsvenster\n  PASS geen JS-fouten\n\n107/107 PASS · screenshots: /tmp/testpakket-xRv3pC/t-LokV4W/douglas-e2e-shots\n\n107 geslaagd, 0 mislukt (tools/e2e.js, afsluitcode 0)\n"
+    }
+  ],
+  "totals": {
+    "passed": 7,
+    "failed": 0,
+    "not_run": 0,
+    "manual": 0
+  },
+  "note": "Lokaal pakketresultaat; geen onafhankelijke validatie. Een niet-uitgevoerde test is geen geslaagde test."
+}

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+ <testsuite name="douglas-designer-testpakket-1.0.0:regression" tests="5" failures="0" skipped="0" time="187.307">
+  <testcase classname="douglas-designer.unit" name="ref-zaaglijst" time="0.116"></testcase>
+  <testcase classname="douglas-designer.recovery" name="opslag-compat" time="0.114"></testcase>
+  <testcase classname="douglas-designer.browser" name="browser-smoke" time="5.991"></testcase>
+  <testcase classname="douglas-designer.unit" name="bestaande-unit" time="48.689"></testcase>
+  <testcase classname="douglas-designer.browser" name="browser-routes" time="132.357"></testcase>
+ </testsuite>
+</testsuites>

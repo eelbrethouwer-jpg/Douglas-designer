@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+ <testsuite name="douglas-designer-testpakket-1.0.0:smoke" tests="3" failures="0" skipped="0" time="6.535">
+  <testcase classname="douglas-designer.unit" name="ref-zaaglijst" time="0.163"></testcase>
+  <testcase classname="douglas-designer.recovery" name="opslag-compat" time="0.171"></testcase>
+  <testcase classname="douglas-designer.browser" name="browser-smoke" time="6.182"></testcase>
+ </testsuite>
+</testsuites>

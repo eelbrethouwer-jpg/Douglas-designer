@@ -1,0 +1,315 @@
+{
+  "schema": "homehub-testpakket/1",
+  "package_id": "douglas-designer-testpakket-1.0.0",
+  "app": "douglas-designer",
+  "repository": "eelbrethouwer-jpg/Douglas-designer",
+  "branch": "nacht/testpakket-douglas",
+  "commit": "c073aef604cf15f54a57abac5f4ecac6f1a14d3a",
+  "version": "1.0.0-rc1+nacht",
+  "runtime": {
+    "node": ">=22",
+    "chromium": "Chrome/Chromium via CHROME_BIN of /usr/bin/google-chrome (CDP, zonder npm-pakketten)",
+    "playwright": "niet nodig",
+    "python": null
+  },
+  "os": [
+    "linux"
+  ],
+  "deps": {
+    "lockfiles": [],
+    "install": "geen (statische app; tests gebruiken alleen Node-ingebouwde modules en een lokale Chrome/Chromium)"
+  },
+  "network": "localhost",
+  "security_class": "laag",
+  "memory_mb_indicative": 1024,
+  "tests": [
+    {
+      "id": "ref-zaaglijst",
+      "title": "Referentieproject buitenkeuken: zaaglijst en materiaallijst exact (handmatig afgeleid)",
+      "kind": "unit",
+      "command": [
+        "node",
+        "--test",
+        "testpakket/tests/ref-zaaglijst.test.js"
+      ],
+      "cwd": ".",
+      "timeout_s": 120,
+      "env": {
+        "TZ": "UTC"
+      },
+      "expected": {
+        "min_passed": 9
+      }
+    },
+    {
+      "id": "opslag-compat",
+      "title": "Opslag: oude formaten, afwijkend bestand, export/import, zelfherstel, volle opslag, prullenbak",
+      "kind": "recovery",
+      "command": [
+        "node",
+        "--test",
+        "testpakket/tests/opslag-compat.test.js"
+      ],
+      "cwd": ".",
+      "timeout_s": 120,
+      "env": {
+        "TZ": "UTC"
+      },
+      "expected": {
+        "min_passed": 6
+      }
+    },
+    {
+      "id": "browser-smoke",
+      "title": "Smoke in Chromium: start, voorbeeld, aanzichten, zaaglijst",
+      "kind": "browser",
+      "command": [
+        "node",
+        "--test",
+        "testpakket/tests/browser/smoke.test.js"
+      ],
+      "cwd": ".",
+      "timeout_s": 180,
+      "requires": [
+        "chromium"
+      ],
+      "expected": {
+        "min_passed": 1
+      }
+    },
+    {
+      "id": "bestaande-unit",
+      "title": "Bestaande suite tests/*.test.js (inclusief bestaande browsertests)",
+      "kind": "unit",
+      "command": [
+        "node",
+        "testpakket/tests/run-bestaande-unit.cjs"
+      ],
+      "cwd": ".",
+      "timeout_s": 900,
+      "requires": [
+        "chromium"
+      ],
+      "env": {
+        "TZ": "UTC"
+      },
+      "expected": {
+        "min_passed": 209
+      }
+    },
+    {
+      "id": "browser-routes",
+      "title": "Gebruikersroutes in Chromium: desktop, tablet-landscape, iPhone-emulatie",
+      "kind": "browser",
+      "command": [
+        "node",
+        "--test",
+        "testpakket/tests/browser/routes.test.js"
+      ],
+      "cwd": ".",
+      "timeout_s": 900,
+      "requires": [
+        "chromium"
+      ],
+      "expected": {
+        "min_passed": 21
+      }
+    },
+    {
+      "id": "browser-layout-negatief",
+      "title": "Layout per viewport, foutpaden, beveiliging (XSS), prestaties",
+      "kind": "security",
+      "command": [
+        "node",
+        "--test",
+        "testpakket/tests/browser/layout-negatief.test.js"
+      ],
+      "cwd": ".",
+      "timeout_s": 600,
+      "requires": [
+        "chromium"
+      ],
+      "expected": {
+        "min_passed": 8
+      }
+    },
+    {
+      "id": "bestaande-e2e",
+      "title": "Bestaande Chrome-e2e tools/e2e.js (107 controles)",
+      "kind": "e2e",
+      "command": [
+        "node",
+        "testpakket/tests/run-bestaand-e2e.cjs"
+      ],
+      "cwd": ".",
+      "timeout_s": 900,
+      "requires": [
+        "chromium"
+      ],
+      "expected": {
+        "min_passed": 107
+      }
+    }
+  ],
+  "profiles": {
+    "smoke": {
+      "target_minutes": 5,
+      "tests": [
+        "ref-zaaglijst",
+        "opslag-compat",
+        "browser-smoke"
+      ]
+    },
+    "regression": {
+      "target_minutes": 20,
+      "tests": [
+        "ref-zaaglijst",
+        "opslag-compat",
+        "browser-smoke",
+        "bestaande-unit",
+        "browser-routes"
+      ]
+    },
+    "full": {
+      "target_minutes": 45,
+      "tests": [
+        "ref-zaaglijst",
+        "opslag-compat",
+        "browser-smoke",
+        "bestaande-unit",
+        "browser-routes",
+        "browser-layout-negatief",
+        "bestaande-e2e"
+      ]
+    }
+  },
+  "fixtures": [
+    "testpakket/fixtures/"
+  ],
+  "expected_outputs": [
+    "testpakket/uitvoer/result-<profiel>.json",
+    "testpakket/uitvoer/junit-<profiel>.xml",
+    "testpakket/uitvoer/screenshots/"
+  ],
+  "manual_checks": [
+    {
+      "id": "iphone-safari",
+      "title": "Echte iPhone/Safari-acceptatie (WebKit niet lokaal getest)",
+      "steps": [
+        "Open de gepubliceerde app op een iPhone in Safari en als PWA.",
+        "Start een project, wijzig ruimteafmetingen, voeg een obstakel toe.",
+        "Teken/selecteer/verplaats een balk met touch; knijp om te zoomen, twee vingers om te schuiven.",
+        "Open Zaaglijst en vul een prijs in; controleer dat het toetsenbord het veld niet verbergt.",
+        "Voeg toe aan beginscherm en open offline."
+      ],
+      "why": "Chromium-emulatie is geen fysieke iPhone; touch, safe-areas en toetsenbord kunnen afwijken."
+    },
+    {
+      "id": "constructie-disclaimer",
+      "title": "Controle dat geen enkel scherm een constructieve controle als berekening presenteert",
+      "steps": [
+        "Open fase 4 Controle en fase 5 Bouwen.",
+        "Lees de tekst: er moet staan dat dit geen constructieberekening of veiligheidsgoedkeuring is."
+      ],
+      "why": "Productveiligheid; tekstuele beoordeling."
+    },
+    {
+      "id": "echte-prijzen",
+      "title": "Prijzen/aantallen vergelijken met een echte leverancier",
+      "steps": [
+        "Vul eigen prijzen in en vergelijk met een offerte."
+      ],
+      "why": "De app gebruikt alleen eigen invoer; marktprijzen vallen buiten de tests."
+    }
+  ],
+  "limitations": [
+    "WebKit/Safari en echte iPhone: NIET UITGEVOERD; alleen Chromium-emulatie (390x844, 1280x800, 1440x900).",
+    "Browsertests sturen Chromium via CDP aan en zijn afhankelijk van lokaal Chrome/Chromium (zonder: onvolledig, exit 2).",
+    "Offline/PWA-upgrade wordt gedekt door de bestaande tests/pwa-upgrade-browser.test.js (via bestaande-unit), niet opnieuw geschreven.",
+    "Verwachte zaaglijst/materiaallijst gelden voor het referentieproject met vrije balken; het automatische modulair frame heeft geen onafhankelijk handmatig orakel.",
+    "Olieberekening gaat uit van een omtrek van 300 mm (50x100) ook voor andere profielen: bekende benadering, niet als juist getest.",
+    "Constructieve controles in de app zijn geometrisch en GEEN constructieberekening; de tests bevestigen alleen dat die disclaimer zichtbaar blijft."
+  ],
+  "files": {
+    "app.js": "16ba847be8ce8468340663e3c713991049943905fbcd9b9262de37d384046172",
+    "documents.js": "767a2578a2ef5925afb1c3be2c3a9d58cc8c85878239de19f7b27b8043947146",
+    "drafting.js": "1b2d5259d7fcdb6d302a050d859df5b33a18ed03918a19308ffb5e0a1971370d",
+    "index.html": "0d1126e7638f38906faaa39fe007a26c5f30aa1b24f3a565db6d8a07d088f31a",
+    "manifest.webmanifest": "6a839ee23607ffd69ee29bcf4209ce6eb7ac7fef67d4a45ff1dbb2d817a6137a",
+    "materials.js": "68761de943a8fec5517cd551ec7f6668f23e446c36e4b7e3844716f322f59721",
+    "mesh-import.js": "e6568f40a9453bd6c7aa5ce23f063112042b9e4afb57ab4eef1c3efeaaf624c0",
+    "model.js": "265597f61fbeb74b81d403d92e059495703ad6c8a1a0fb1ef1246e4218fb53eb",
+    "plan-editor.css": "6383faa4ea149baa9bc65d99144c96e39c5e16602b6b671e493a33ab9c1c300e",
+    "plan-editor.js": "ef08cdc1ea05e767e436c1815d188f0f8ac7c028ca6f0916332305f3e14667c1",
+    "projects.js": "ea7d71c8aed6cd9c3cfad16ab55b7965e1c779640cec5387353a7afa4d23c147",
+    "render3d.js": "2adffc18f7221bdff46c45774c7a2352d29d6bf83382fe759b43844bb8819bb8",
+    "renderer.css": "7fcc9feb192948116d8a8a0fc926f1ad97e54ba13b8c2b8679722d2aa44d5d65",
+    "room-space.js": "bf2c4ec2eb21fe7a7e76467e6df7fe1b133cdbb831019801cfd375bee6f7a3a8",
+    "room-studio.css": "8c66e19e04303b29b27e24c44189247aa6b2e406dc1350ee0d5ae18be82c7252",
+    "room-studio.js": "3c564cb2abee73f601bfa3e260a91ed273a5a54b3bea116607447c222bb5afcf",
+    "share.js": "6ea41d9bbe488b4ff86e15e0b2c8c884f4db33ffd9f7ca232fce7d83137ad9f9",
+    "sketch-grid.js": "8253cdab2ac297216b780fcbaf8951f5d20431684869b42fcfd11997eff9ed85",
+    "sketch-studio.css": "d871da6e4552b7491b65ee25b6bbaf431dc0a87813c4c72f274605b71fdd6bbd",
+    "startontwerpen.js": "3c5e2624233a90dfc13aab20845a7d1c0172310cfed19cf1ff00b61ab69add47",
+    "studio.css": "576a7579170ff4023ac4db11aa19ab0e22cb7fd26376b36277905a63b423bf71",
+    "styles.css": "7ef9345542af302d8a7e4b065b73dd9e9af2afc66e2beaea0ba80dcdf8e17a05",
+    "sw.js": "087eac719474c3342018303464d9fad2daecf5c5e4908f21240c036482954f92",
+    "testpakket/README.md": "e7261b8040cb995562a351cb15be00d6616478728d7853422f5f489c7f5c1c4e",
+    "testpakket/bouw-manifest.mjs": "f4596233f606d45be581974c38266a739c0920903b4104b3728507c3ae043096",
+    "testpakket/fixtures/REFERENTIE_BUITENKEUKEN_AFLEIDING.md": "1e1b946254a046616339cfdca2e3aff637248f35c8de27965aa64cba9e2188e8",
+    "testpakket/fixtures/afwijkend-project.json": "e5188df0b4985c0b009cefadb387adbc7783cacacf7638b04244e399e5955d47",
+    "testpakket/fixtures/legacy-v0-project.json": "23dd2ed6a62f96c376259dfd3f9e35b9db1975e4cbe675094d676493aba538b0",
+    "testpakket/fixtures/referentie-buitenkeuken.project.json": "e422578500645fbab1ab090711ac85a63a2a3ac806eb3c645739d3e2be443350",
+    "testpakket/run.mjs": "adf0ddff5c550133779a9645de1c63db707843a96228c2abb72702547dec347b",
+    "testpakket/tests/browser/layout-negatief.test.js": "9c2253fea5400f08d8df1b2814039aa836be54d67cf61a0c8ebf3204ddc1be38",
+    "testpakket/tests/browser/routes.test.js": "a591e505ff31920f86adfe0335fe2490cae28fe93a79c1d6d2e6ad6bb8d764bb",
+    "testpakket/tests/browser/smoke.test.js": "eb5c04c7122f1bb3e5ae544e6b966a5a2f5f76a5a072c448b694a3f1d081564c",
+    "testpakket/tests/helpers/browser.js": "0747458134586dd427c905d177198ced961c3b946788e71d2c9c77d6ccda8d99",
+    "testpakket/tests/opslag-compat.test.js": "7047352c37758b4f66fc899e1586b2d455c83657b8f103502e3ac5f75b5c9774",
+    "testpakket/tests/ref-zaaglijst.test.js": "a73b80c21bb5908fd9121d983fb0f6d6ac0e5fd65272b51c7af5f99b32308ea4",
+    "testpakket/tests/run-bestaand-e2e.cjs": "bf3cc8df7d2d48130c185aa88575c1f1bb9c350ecbb5e105f3db659e9832155e",
+    "testpakket/tests/run-bestaande-unit.cjs": "e5018423d2995d8e5e3d6795b5f07068da55f91ce8217e6cba30ab8f7631196d",
+    "tests/app-smoke.test.js": "cc74b1cdd52b103ed9da44d9ad355ffd98f1d073c5868c8668a259470840cff9",
+    "tests/assets.test.js": "7c4d13831bcb100d04a32ee01e09f6b91fc129e79f6304386357eac7543e68d4",
+    "tests/beam-fit.test.js": "3977f1d0af8c6cadc3aebb77cc2adcfac4d80696a26df332655b708369523b73",
+    "tests/camera-views.test.js": "5dca17fa303666a440e4bf36385a3fb6562c834a4eed1392144435f0afc25cb5",
+    "tests/documents.test.js": "33d9076a6a0944b1b06135754749c217aaecc6790d242089d43276ee04fd3483",
+    "tests/drafting.test.js": "4598ad749b3f02e8159eb983c772c5a69081d7f2e19c6c2cc237eef43392feab",
+    "tests/drag-directions.test.js": "a6e65837dd3771b4950a01746b78100a1e927d8f8a0a4531bc95ff95f880a1da",
+    "tests/editable-frames.test.js": "934042cb02dcd67f801dbaa87232b3fb203352e82dca834454e4cb9fe0d4a142",
+    "tests/free-drawing.test.js": "2881834de87e128c0ba43aa4388cce7fdd52dc502140ebcd12d75de7d60b9a3f",
+    "tests/free-ui.test.js": "a934539fc639c982c90e81fb0cad41acacc0d9a73caf527c0772c66c991f2bf2",
+    "tests/guided-phase-browser.test.js": "d32a07451cdd8b596cea4073ff71af0d0761c29e54f8897b213bc16bd5b77cf6",
+    "tests/helpers/active-project.js": "3d48d36b5dd5ec73fa775ca433310186d0a81e3f69458b1b3e6e6fa9ac6d765d",
+    "tests/materials-focus-browser.test.js": "41715e38dfd83ee298c49e3e183a6ec0202610fae103726489de600f4836b8d1",
+    "tests/materials.test.js": "bb3faf48800ce3959a5109bcd508171a646446791663fb39e5e41167e0387e98",
+    "tests/mesh-import.test.js": "ffa09a3cf3a898d34cafe2d003560c08eede64798368dca34aa7b8315561d36a",
+    "tests/mobile-design-roundtrip-browser.test.js": "ea97e12d2f4437f4683c6f2dd845d6054778431b2219bc3f50e30336f249723a",
+    "tests/mobile-selection-browser.test.js": "6a7fff3abccc40de028d4b3191f1d4e5e413fea8f1c2279fbd56d7d9ed783f18",
+    "tests/mobile-toolbar-browser.test.js": "ac50dfcf7eafea09fe7bf69432df33e49ff0fa837d109c942c822465e5b5826b",
+    "tests/model.test.js": "8319d9c53e2d299990c0de76dcc929dbdfa641444a823c6b95c943a23fadad96",
+    "tests/plan-draft-save-recovery-browser.test.js": "24dee4f2d77eb2c4edf6537493cbfccada94176b34ac747a532ea360c48bbfbf",
+    "tests/plan-editor.test.js": "66a588014b9fbbdef63c541c0463d67be759fdafeffbd4d1d27d2d8ec120c1a3",
+    "tests/plan-mobile-maten-browser.test.js": "f636d09e42adf0543c7f74b28a53ffe4066f4800a787ec0f69179c90e42f0784",
+    "tests/plan-release-position-browser.test.js": "dce92b5ac077d2d644878fd80bd43f5961b213db047c33a0b501daf3d22c5f38",
+    "tests/plan-touch-browser.test.js": "9c9aec5a760d7050e1ef13bad0116889dab6c4b01d7308876fbdeaddcefd1d93",
+    "tests/plan-variant-browser.test.js": "04ca5e10acc8786c5b751d3c3ab49dd882b0a982f3ec7eab174fa85ede9fd53a",
+    "tests/profiles.test.js": "e57b4cdf13be6672037d7d82215373b5c39cd8ef79c28694bb1183bd08da9f81",
+    "tests/projects.test.js": "68874449b4c71c32565541e2360501d24486a7c9e1aab2166b96c3a2b455d4d5",
+    "tests/pwa-upgrade-browser.test.js": "faded7a0d28dcc39fe6ed177a32a6ab29820c4b7b4bba6e6bc07d3803ce54928",
+    "tests/render3d.test.js": "52b9265dbf3e7f41708a296158a1d0efe007d4a7215e6c1caa5946b0cfa40c50",
+    "tests/room-space.test.js": "90b14cbc3954f4f90e89016f0147f6dbe0b2b89f7b1d7e55cbdcf4a851053c0d",
+    "tests/room-studio-ui.test.js": "03dca3d966f9790723faf1f61b2929cab8fe32bcfa6eb554444f63da071c1de3",
+    "tests/save-recovery-browser.test.js": "d402989ada462ed5549bad35b34d673c74ed8f24e6068a3c7c57dc093172d086",
+    "tests/share.test.js": "32ab00fbbcd3abd90a12cb944c43e49cec3ee30f7c98cb2b16110ecf6ffa2386",
+    "tests/shortcuts-browser.test.js": "cad0b28b8f070c3dbdcc006e9c015fa7c4f1b894463846dac1e5abaceb71e077",
+    "tests/sketch-grid.test.js": "bbb57ddeb09e7f07abdc938857b1810a8bad945723146b2ad3b04016b76f6320",
+    "tests/start-teksten.test.js": "0f1b75c8a8dfd1ebf95fd148117493bf45275d9e716f5c8e79823b78e05c2b5b",
+    "tests/startflow-browser.test.js": "799cc632c0315af6f53b06d391ad7bc7a8eb625c86cc561d76113a13770f9e8a",
+    "tests/studio-ui.test.js": "22eaa4d5331011d013a525905b60913def6a5f5f87857b0b7b5ca18baf56e595",
+    "tests/worktop-redrag.test.js": "ac1d4917bf00de0a1c1030b37e87bed8c470bd9f6e471080ebf03fb12f8c08ea",
+    "tools/browser-check.js": "6572ca99acbcad524c7ff83f24db959248ec2bf0bbc97ac4dfebdf3c258f228d",
+    "tools/e2e.js": "6acc4c43c02456cd52246d97d566abe24eefc89d1cb92b3fe3a755cf4de2d10b",
+    "ux.css": "f431889a905c4530fea82c9e5e89f486226e2f5b19587225f1661818ec7e9e0e"
+  }
+}
