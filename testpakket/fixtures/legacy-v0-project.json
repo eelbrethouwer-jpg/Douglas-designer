@@ -1,0 +1,27 @@
+{
+ "name": "Oude keuken",
+ "width": 1875,
+ "depth": 870,
+ "height": 950,
+ "modules": [
+  {
+   "id": "m1",
+   "kind": "drawers",
+   "width": 520,
+   "name": "Ladekast"
+  },
+  {
+   "id": "m2",
+   "kind": "fridge",
+   "width": 600,
+   "name": "Koelkast"
+  },
+  {
+   "id": "m3",
+   "kind": "kamado",
+   "width": 555,
+   "name": "Kamado"
+  }
+ ],
+ "beams": []
+}

@@ -1,0 +1,45 @@
+{
+  "schema": "homehub-testpakket/1",
+  "package_id": "douglas-designer-testpakket-1.0.0",
+  "app": "douglas-designer",
+  "repository": "eelbrethouwer-jpg/Douglas-designer",
+  "branch": "wordt-ingevuld-door-bouw-manifest",
+  "commit": "wordt-ingevuld-door-bouw-manifest",
+  "version": "1.0.0-rc1+nacht",
+  "runtime": { "node": ">=22", "chromium": "Chrome/Chromium via CHROME_BIN of /usr/bin/google-chrome (CDP, zonder npm-pakketten)", "playwright": "niet nodig", "python": null },
+  "os": ["linux"],
+  "deps": { "lockfiles": [], "install": "geen (statische app; tests gebruiken alleen Node-ingebouwde modules en een lokale Chrome/Chromium)" },
+  "network": "localhost",
+  "security_class": "laag",
+  "memory_mb_indicative": 1024,
+  "tests": [
+    { "id": "ref-zaaglijst", "title": "Referentieproject buitenkeuken: zaaglijst en materiaallijst exact (handmatig afgeleid)", "kind": "unit", "command": ["node", "--test", "testpakket/tests/ref-zaaglijst.test.js"], "cwd": ".", "timeout_s": 120, "env": { "TZ": "UTC" }, "expected": { "min_passed": 9 } },
+    { "id": "opslag-compat", "title": "Opslag: oude formaten, afwijkend bestand, export/import, zelfherstel, volle opslag, prullenbak", "kind": "recovery", "command": ["node", "--test", "testpakket/tests/opslag-compat.test.js"], "cwd": ".", "timeout_s": 120, "env": { "TZ": "UTC" }, "expected": { "min_passed": 6 } },
+    { "id": "browser-smoke", "title": "Smoke in Chromium: start, voorbeeld, aanzichten, zaaglijst", "kind": "browser", "command": ["node", "--test", "testpakket/tests/browser/smoke.test.js"], "cwd": ".", "timeout_s": 180, "requires": ["chromium"], "expected": { "min_passed": 1 } },
+    { "id": "bestaande-unit", "title": "Bestaande suite tests/*.test.js (inclusief bestaande browsertests)", "kind": "unit", "command": ["node", "testpakket/tests/run-bestaande-unit.cjs"], "cwd": ".", "timeout_s": 900, "requires": ["chromium"], "env": { "TZ": "UTC" }, "expected": { "min_passed": 209 } },
+    { "id": "browser-routes", "title": "Gebruikersroutes in Chromium: desktop, tablet-landscape, iPhone-emulatie", "kind": "browser", "command": ["node", "--test", "testpakket/tests/browser/routes.test.js"], "cwd": ".", "timeout_s": 900, "requires": ["chromium"], "expected": { "min_passed": 21 } },
+    { "id": "browser-layout-negatief", "title": "Layout per viewport, foutpaden, beveiliging (XSS), prestaties", "kind": "security", "command": ["node", "--test", "testpakket/tests/browser/layout-negatief.test.js"], "cwd": ".", "timeout_s": 600, "requires": ["chromium"], "expected": { "min_passed": 8 } },
+    { "id": "bestaande-e2e", "title": "Bestaande Chrome-e2e tools/e2e.js (107 controles)", "kind": "e2e", "command": ["node", "testpakket/tests/run-bestaand-e2e.cjs"], "cwd": ".", "timeout_s": 900, "requires": ["chromium"], "expected": { "min_passed": 107 } }
+  ],
+  "profiles": {
+    "smoke": { "target_minutes": 5, "tests": ["ref-zaaglijst", "opslag-compat", "browser-smoke"] },
+    "regression": { "target_minutes": 20, "tests": ["ref-zaaglijst", "opslag-compat", "browser-smoke", "bestaande-unit", "browser-routes"] },
+    "full": { "target_minutes": 45, "tests": ["ref-zaaglijst", "opslag-compat", "browser-smoke", "bestaande-unit", "browser-routes", "browser-layout-negatief", "bestaande-e2e"] }
+  },
+  "fixtures": ["testpakket/fixtures/"],
+  "expected_outputs": ["testpakket/uitvoer/result-<profiel>.json", "testpakket/uitvoer/junit-<profiel>.xml", "testpakket/uitvoer/screenshots/"],
+  "manual_checks": [
+    { "id": "iphone-safari", "title": "Echte iPhone/Safari-acceptatie (WebKit niet lokaal getest)", "steps": ["Open de gepubliceerde app op een iPhone in Safari en als PWA.", "Start een project, wijzig ruimteafmetingen, voeg een obstakel toe.", "Teken/selecteer/verplaats een balk met touch; knijp om te zoomen, twee vingers om te schuiven.", "Open Zaaglijst en vul een prijs in; controleer dat het toetsenbord het veld niet verbergt.", "Voeg toe aan beginscherm en open offline."], "why": "Chromium-emulatie is geen fysieke iPhone; touch, safe-areas en toetsenbord kunnen afwijken." },
+    { "id": "constructie-disclaimer", "title": "Controle dat geen enkel scherm een constructieve controle als berekening presenteert", "steps": ["Open fase 4 Controle en fase 5 Bouwen.", "Lees de tekst: er moet staan dat dit geen constructieberekening of veiligheidsgoedkeuring is."], "why": "Productveiligheid; tekstuele beoordeling." },
+    { "id": "echte-prijzen", "title": "Prijzen/aantallen vergelijken met een echte leverancier", "steps": ["Vul eigen prijzen in en vergelijk met een offerte."], "why": "De app gebruikt alleen eigen invoer; marktprijzen vallen buiten de tests." }
+  ],
+  "limitations": [
+    "WebKit/Safari en echte iPhone: NIET UITGEVOERD; alleen Chromium-emulatie (390x844, 1280x800, 1440x900).",
+    "Browsertests sturen Chromium via CDP aan en zijn afhankelijk van lokaal Chrome/Chromium (zonder: onvolledig, exit 2).",
+    "Offline/PWA-upgrade wordt gedekt door de bestaande tests/pwa-upgrade-browser.test.js (via bestaande-unit), niet opnieuw geschreven.",
+    "Verwachte zaaglijst/materiaallijst gelden voor het referentieproject met vrije balken; het automatische modulair frame heeft geen onafhankelijk handmatig orakel.",
+    "Olieberekening gaat uit van een omtrek van 300 mm (50x100) ook voor andere profielen: bekende benadering, niet als juist getest.",
+    "Constructieve controles in de app zijn geometrisch en GEEN constructieberekening; de tests bevestigen alleen dat die disclaimer zichtbaar blijft."
+  ],
+  "files_glob": ["testpakket/run.mjs", "testpakket/bouw-manifest.mjs", "testpakket/tests", "testpakket/fixtures", "testpakket/README.md", "tests", "tools", "app.js", "documents.js", "drafting.js", "index.html", "manifest.webmanifest", "materials.js", "mesh-import.js", "model.js", "plan-editor.js", "plan-editor.css", "projects.js", "render3d.js", "renderer.css", "room-space.js", "room-studio.js", "room-studio.css", "share.js", "sketch-grid.js", "sketch-studio.css", "startontwerpen.js", "studio.css", "styles.css", "sw.js", "ux.css"]
+}

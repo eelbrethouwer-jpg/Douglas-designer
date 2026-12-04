@@ -1,0 +1,37 @@
+{
+ "version": 1,
+ "id": "odd-1",
+ "name": "Afwijkend project",
+ "width": 900,
+ "depth": 99999,
+ "height": -5,
+ "stockLength": 50,
+ "kerf": 99,
+ "toekomstigVeld": {
+  "x": 1
+ },
+ "modules": [
+  {
+   "id": "o1",
+   "kind": "open",
+   "width": 900,
+   "name": "Open vak"
+  },
+  {
+   "id": "bad",
+   "kind": "bestaatniet",
+   "width": 10
+  }
+ ],
+ "beams": [
+  {
+   "id": "b1",
+   "axis": "q",
+   "x": "abc",
+   "y": null,
+   "z": 5,
+   "length": 999999,
+   "profile": "nietbestaand"
+  }
+ ]
+}

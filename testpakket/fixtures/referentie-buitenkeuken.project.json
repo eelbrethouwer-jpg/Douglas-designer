@@ -1,0 +1,166 @@
+{
+ "version": 1,
+ "id": "ref-buitenkeuken-1",
+ "name": "Referentie buitenkeuken-onderstel",
+ "width": 1800,
+ "depth": 700,
+ "height": 900,
+ "section": 50,
+ "sectionLong": 100,
+ "stockLength": 2800,
+ "kerf": 3,
+ "beamPrice": 16.95,
+ "countertop": false,
+ "frameEdits": {},
+ "materials": {
+  "screwsPerJoint": 2,
+  "screwBox": 200,
+  "wastePct": 10,
+  "hingesPerDoorModule": 4,
+  "drawerSetsPerModule": 2,
+  "oilCoverage": 10,
+  "oilCoats": 2,
+  "prices": {
+   "schroeven": 12.5,
+   "bekleding": 18,
+   "olie": 25
+  }
+ },
+ "modules": [],
+ "beams": [
+  {
+   "id": "poot-vl",
+   "name": "Poot",
+   "axis": "y",
+   "x": 0,
+   "y": 0,
+   "z": 0,
+   "length": 900,
+   "profile": "50x100"
+  },
+  {
+   "id": "poot-vr",
+   "name": "Poot",
+   "axis": "y",
+   "x": 1750,
+   "y": 0,
+   "z": 0,
+   "length": 900,
+   "profile": "50x100"
+  },
+  {
+   "id": "poot-al",
+   "name": "Poot",
+   "axis": "y",
+   "x": 0,
+   "y": 0,
+   "z": 600,
+   "length": 900,
+   "profile": "50x100"
+  },
+  {
+   "id": "poot-ar",
+   "name": "Poot",
+   "axis": "y",
+   "x": 1750,
+   "y": 0,
+   "z": 600,
+   "length": 900,
+   "profile": "50x100"
+  },
+  {
+   "id": "regel-boven-v",
+   "name": "Regel boven",
+   "axis": "x",
+   "x": 50,
+   "y": 800,
+   "z": 0,
+   "length": 1700,
+   "profile": "50x100"
+  },
+  {
+   "id": "regel-boven-a",
+   "name": "Regel boven",
+   "axis": "x",
+   "x": 50,
+   "y": 800,
+   "z": 650,
+   "length": 1700,
+   "profile": "50x100"
+  },
+  {
+   "id": "regel-onder-v",
+   "name": "Regel onder",
+   "axis": "x",
+   "x": 50,
+   "y": 200,
+   "z": 0,
+   "length": 1700,
+   "profile": "50x100"
+  },
+  {
+   "id": "regel-onder-a",
+   "name": "Regel onder",
+   "axis": "x",
+   "x": 50,
+   "y": 200,
+   "z": 650,
+   "length": 1700,
+   "profile": "50x100"
+  },
+  {
+   "id": "zij-boven-l",
+   "name": "Zijregel boven",
+   "axis": "z",
+   "x": 0,
+   "y": 800,
+   "z": 100,
+   "length": 500,
+   "profile": "50x100"
+  },
+  {
+   "id": "zij-boven-r",
+   "name": "Zijregel boven",
+   "axis": "z",
+   "x": 1750,
+   "y": 800,
+   "z": 100,
+   "length": 500,
+   "profile": "50x100"
+  },
+  {
+   "id": "zij-onder-l",
+   "name": "Zijregel onder",
+   "axis": "z",
+   "x": 0,
+   "y": 200,
+   "z": 100,
+   "length": 500,
+   "profile": "50x100"
+  },
+  {
+   "id": "zij-onder-r",
+   "name": "Zijregel onder",
+   "axis": "z",
+   "x": 1750,
+   "y": 200,
+   "z": 100,
+   "length": 500,
+   "profile": "50x100"
+  }
+ ],
+ "panels": [
+  {
+   "id": "bekleding-1",
+   "name": "Achterbekleding",
+   "kind": "cladding",
+   "x": 0,
+   "y": 300,
+   "z": 0,
+   "w": 1800,
+   "h": 500,
+   "d": 20,
+   "color": "#1d2124"
+  }
+ ]
+}
