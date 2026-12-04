@@ -199,3 +199,30 @@ test('photo preview remains guarded by four points and corner drag does not affe
  assert.equal(M.boardPlan(h.project()).totalLength,cut);
  assert.match(h.project().room.photo,/^data:image\/jpeg;base64,/);
 });
+test('ruimteafmeting buiten de grenzen: waarde wordt begrensd en dat wordt gemeld; leeg veld herstelt met uitleg',()=>{
+ const h=studio();
+ const change=(key,value)=>{const target={dataset:{room:key},value,
+   closest(selector){return selector==='#panel-room,#roomCaptureDialog'},
+   matches(selector){return selector==='[data-room]';}};
+   h.listeners.get('document:change')({target});return target;};
+ const input=change('width','1000');
+ assert.equal(h.project().room.width,1200);
+ assert.equal(input.value,1200);
+ const note=h.nodes.get('#roomInputNote');
+ assert.match(note.textContent,/Breedte ruimte moet tussen 1\.200 en 20\.000 mm liggen; aangepast naar 1\.200 mm/);
+ assert.equal(note.classList.contains('hidden'),false);
+ change('width','5000');
+ assert.equal(h.project().room.width,5000);
+ assert.equal(note.textContent,'');
+ assert.equal(note.classList.contains('hidden'),true);
+ change('height','');
+ assert.equal(h.project().room.height,2700);
+ assert.match(note.textContent,/Hoogte ruimte: vul een getal in/);
+ change('width','25000');
+ assert.equal(h.project().room.width,20000);
+ assert.match(note.textContent,/aangepast naar 20\.000 mm/);
+});
+test('uitgeschakelde ruimte legt uit hoe de ruimte in 3D zichtbaar wordt',()=>{
+ const h=studio();
+ assert.match(h.nodes.get('#roomWarnings').textContent,/3D-ruimte tonen/);
+});
