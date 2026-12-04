@@ -147,6 +147,30 @@ test('beeld herstellen (⟳) blijft in het huidige aanzicht en herstelt zoom en 
  h.events.get('#scene:wheel')({deltaY:-100,offsetX:100,offsetY:100,preventDefault(){}});
  h.click('resetView');
  assert.equal(h.api.camera.zoom,1);assert.equal(h.api.camera.panX,0);assert.equal(h.api.camera.yaw,0);
+});
+test('leeg of ongeldig inspectorveld verandert de balk niet; lengte buiten bereik wordt gemeld',()=>{
+ const h=start();h.click('newFreeProject');h.api.setView('front');
+ h.events.get('#scene:pointerdown')(h.pt(300,250));h.events.get('#scene:pointermove')(h.pt(490,250));h.events.get('#scene:pointerup')(h.pt(490,250));
+ const b=()=>h.api.getProject().beams[0],before=JSON.stringify(b());
+ const change=(edit,value)=>h.events.get('#inspector:change')({target:{dataset:{edit},value}});
+ for(const edit of ['length','x','y','z']){change(edit,'');change(edit,'  ');change(edit,'abc');}
+ assert.equal(JSON.stringify(b()),before,'leeg veld mag niets op 0 of 50 zetten');
+ assert.match(h.nodes.get('#toast').textContent,/Vul een getal in/);
+ change('length','99999');
+ assert.equal(b().length,6500);
+ assert.match(h.nodes.get('#toast').textContent,/tussen 50 en 6500 mm liggen; aangepast naar 6500 mm/);
+ change('length','700');assert.equal(b().length,700);
+});
+test('leeg paneelveld zet maat of positie niet op 0',()=>{
+ const h=start();h.click('newFreeProject');
+ const p=h.api.getProject();p.panels=M.normalizePanels([{id:'pn1',kind:'cladding',x:100,y:200,z:50,w:900,h:700,d:20}]);
+ h.api.setSelected('panel','pn1');
+ const before=JSON.stringify(h.api.getProject().panels);
+ for(const edit of ['x','y','z','w','h','d'])h.events.get('#inspector:change')({target:{dataset:{edit},value:''}});
+ assert.equal(JSON.stringify(h.api.getProject().panels),before);
+ h.events.get('#inspector:change')({target:{dataset:{edit:'w'},value:'1200'}});
+ assert.equal(h.api.getProject().panels[0].w,1200);
+});
 test('pijltoetsen verplaatsen de geselecteerde balk 5 mm (Shift 50 mm) in de schermrichting en vormen samen één undo-stap',()=>{
  const h=start();h.click('newFreeProject');h.api.setView('front');
  const down=h.events.get('window:keydown');
@@ -179,26 +203,4 @@ test('pijltoetsen in zijaanzicht verplaatsen in de diepte (z), niet onzichtbaar 
  const down=h.events.get('window:keydown'),b=()=>h.api.getProject().beams[0],x0=b().x,z0=b().z;
  down({key:'ArrowRight',ctrlKey:false,metaKey:false,altKey:false,shiftKey:false,preventDefault(){}});
  assert.equal(b().x,x0);assert.equal(Math.abs(b().z-z0),5);
-test('leeg of ongeldig inspectorveld verandert de balk niet; lengte buiten bereik wordt gemeld',()=>{
- const h=start();h.click('newFreeProject');h.api.setView('front');
- h.events.get('#scene:pointerdown')(h.pt(300,250));h.events.get('#scene:pointermove')(h.pt(490,250));h.events.get('#scene:pointerup')(h.pt(490,250));
- const b=()=>h.api.getProject().beams[0],before=JSON.stringify(b());
- const change=(edit,value)=>h.events.get('#inspector:change')({target:{dataset:{edit},value}});
- for(const edit of ['length','x','y','z']){change(edit,'');change(edit,'  ');change(edit,'abc');}
- assert.equal(JSON.stringify(b()),before,'leeg veld mag niets op 0 of 50 zetten');
- assert.match(h.nodes.get('#toast').textContent,/Vul een getal in/);
- change('length','99999');
- assert.equal(b().length,6500);
- assert.match(h.nodes.get('#toast').textContent,/tussen 50 en 6500 mm liggen; aangepast naar 6500 mm/);
- change('length','700');assert.equal(b().length,700);
-});
-test('leeg paneelveld zet maat of positie niet op 0',()=>{
- const h=start();h.click('newFreeProject');
- const p=h.api.getProject();p.panels=M.normalizePanels([{id:'pn1',kind:'cladding',x:100,y:200,z:50,w:900,h:700,d:20}]);
- h.api.setSelected('panel','pn1');
- const before=JSON.stringify(h.api.getProject().panels);
- for(const edit of ['x','y','z','w','h','d'])h.events.get('#inspector:change')({target:{dataset:{edit},value:''}});
- assert.equal(JSON.stringify(h.api.getProject().panels),before);
- h.events.get('#inspector:change')({target:{dataset:{edit:'w'},value:'1200'}});
- assert.equal(h.api.getProject().panels[0].w,1200);
 });
