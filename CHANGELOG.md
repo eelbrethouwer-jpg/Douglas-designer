@@ -1,8 +1,8 @@
-## Mobiel ontwerpscherm (in review, nog niet gepubliceerd)
+## Mobiel ontwerpscherm (gepubliceerd 12 december 2026)
 
 - Op schermen tot 800 px vult het tekenvlak het scherm: compacte kop, geen fasetabs, onderin + Module, + Balk en **⋯ Meer**.
 - **⋯ Meer** toont tekenen, foto, plattegrond, scan, meten, raster, ruimtefoto en de fasen (incl. Controle). Tijdens tekenen of meten wordt dezelfde knop **Stop tekenen/meten**.
-- Desktop is niet gewijzigd. Nog niet getest op een fysieke iPhone.
+- Desktop is niet gewijzigd. Handmatig op iPhone beoordeeld: werkt soepel.
 
 ## STEP-export (gepubliceerd 12 december 2026)
 
