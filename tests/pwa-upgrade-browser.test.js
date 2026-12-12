@@ -7,7 +7,7 @@ const {launch}=require('../tools/browser-check.js');
 
 const root=path.resolve(__dirname,'..');
 const oldCache='douglas-designer-v1.0.0-rc3.guided1';
-const newCache='douglas-designer-v1.0.0-rc3.guided2.1';
+const newCache='douglas-designer-v1.0.0-rc3.step';
 const priorShell="Boolean(document.querySelector('meta[name=prior-release]'))";
 const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.webmanifest':'application/manifest+json','.png':'image/png'};
 const projectIndex="JSON.parse(localStorage.getItem('douglas-designer-projects-v1'))";
