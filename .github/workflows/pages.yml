@@ -37,6 +37,7 @@ jobs:
           node --check drafting.js
           node --check app.js
           node --check model.js
+          node --check step-export.js
           node --check sw.js
       - name: Run tests
         run: node --test --test-concurrency=1 tests/*.test.js
