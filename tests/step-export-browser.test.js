@@ -11,7 +11,7 @@ for(const mobile of [false,true])test(`STEP-knop in zaaglijst levert een bestand
   try{
     await browser.goto(pathToFileURL(path.resolve(__dirname,'../index.html')).href);
     await browser.click('#welcomeTemplates [data-proj="template:0"]');
-    await browser.click('#roomContinue');
+    await browser.click('#quickApply');
     await browser.click(mobile?'[data-mobile="cutlist"]':'[data-action="openCutlist"], #openCutlist');
     assert.equal(await browser.eval("document.querySelector('#stepExport').getClientRects().length>0"),true);
     await browser.eval(`window.__blobs=[];const make=URL.createObjectURL.bind(URL);URL.createObjectURL=b=>{window.__blobs.push(b);return make(b);};
