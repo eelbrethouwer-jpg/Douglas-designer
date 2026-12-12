@@ -1,7 +1,7 @@
-## Ongepubliceerd — STEP-export
+## STEP-export (gepubliceerd 12 december 2026)
 
 - Zaaglijst & materiaal → **↓ 3D-model (STEP)**: balken, panelen (ook schuin) en werkblad als losse solids in mm, Z omhoog, met de onderdeelcodes uit de onderdelenlijst.
-- Niet inbegrepen: modules/apparaten, verbindingen, beslag en de ruimte. Openen in een CAD-programma is nog niet handmatig geaccepteerd.
+- Niet inbegrepen: modules/apparaten, verbindingen, beslag en de ruimte. Handmatig akkoord: openen in SolidCraft (voorbeeldontwerp) en exporteren op iPhone.
 
 ## v1.0.0 RC3 — Guided Build fase 2
 

@@ -183,6 +183,7 @@ De productprioriteit is op 25 oktober gewijzigd: foto-ondersteund ontwerpen in e
 - Foto/referentie als onderlegger, meetgereedschap en optioneel 3D-import.
 - Optionele cloudopslag en projectsynchronisatie tussen telefoon en computer.
 - Eventuele constructieve controles uitsluitend met gevalideerde berekeningen en duidelijk afgebakende verantwoordelijkheid.
+- **Te verkennen: verbreding naar een bouw-app, mogelijk onder een andere naam** (idee 12 december 2026). Douglas-constructies worden dan één onderdeel naast bijvoorbeeld elektratekeningen. Eerst bepalen: doelgroep en scope, hergebruik van de eerder gemaakte elektra-CAD-tekeningen, naam, en behoud van bestaande projecten (opslagsleutels, PWA-installatie en publieke URL). Nog niet besloten.
 
 ## Altijd geldende release-eisen
 
