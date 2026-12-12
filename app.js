@@ -702,15 +702,36 @@ function canLeaveProject(){
  toast('Sla het huidige ontwerp opnieuw op voordat je van project wisselt.');
  return false;
 }
+// Alleen ontwerpen uit modules kunnen in één keer van maat veranderen; losse balken niet.
+function showQuickSizes(){
+ if(!project.modules.length||project.plan)return;
+ const f=(id,label,value,min,max)=>`<label class="field">${label}<input id="${id}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${value}"></label>`;
+ openModal('SNEL ONTWERPEN','Jouw maten',`<div class="quick-sizes">${f('quickWidth','Breedte (mm)',project.width,M.expectedWidth({...project,modules:project.modules.map(m=>({...m,width:M.TYPES[m.kind].min}))}),12000)}${f('quickDepth','Diepte (mm)',project.depth,400,2000)}${f('quickHeight','Hoogte (mm)',project.height,400,2500)}<button type="button" class="primary-btn" id="quickApply">Toon mijn ontwerp</button></div>`);
+ $('.modal-footer')?.classList.add('hidden');
+}
+function applyQuickSizes(){
+ const value=(id,now)=>{const n=Number($('#'+id).value);return Number.isFinite(n)&&n>0?Math.round(n):now;};
+ const width=value('quickWidth',project.width),depth=M.clamp(value('quickDepth',project.depth),400,2000),height=M.clamp(value('quickHeight',project.height),400,2500);
+ let fits=true;
+ if(width!==project.width||depth!==project.depth||height!==project.height)commit(()=>{
+  if(width!==project.width)fits=M.resizeProject(project,width);
+  project.depth=depth;project.height=height;
+ });
+ if(!fits){toast('Breedte te klein voor de gekozen modules');return;}
+ closeModal();setView('3d');
+}
 function projectAction(spec){
  const [act,...rest]=spec.split(':'),id=rest.join(':');
- const phase=surfacePhase==='start'?'room':'design';
- if(act==='new')return openNewProject({name:'Nieuw basisontwerp',modules:[{kind:'open',width:800,name:'Open vak'}],beams:[]},'Nieuw basisontwerp gestart',phase);
- else if(act==='free'){if(!openNewProject(M.freeProject(),null,phase))return false;setView('front');toggleDrawMode(true);return true;}
+ const quick=surfacePhase==='start';
+ if(act==='new'){
+  if(!openNewProject({name:'Nieuw basisontwerp',modules:[{kind:'open',width:800,name:'Open vak'}],beams:[]},'Nieuw basisontwerp gestart'))return false;
+  if(quick)showQuickSizes();return true;
+ }
+ else if(act==='free'){if(!openNewProject(M.freeProject(),null))return false;setView('front');toggleDrawMode(true);return true;}
  else if(act==='template'){
   const template=globalThis.DouglasStartontwerpen?.[id];
-  if(!template||!openNewProject({...template,id:M.uid()},'Startontwerp geopend als nieuw project',phase))return false;
-  setView('3d');return true;
+  if(!template||!openNewProject({...template,id:M.uid()},'Startontwerp geopend als nieuw project'))return false;
+  setView('3d');if(quick)showQuickSizes();return true;
  }
  else if(act==='demo')openNewProject(M.demoProject(),'Voorbeeld geopend');
  else if(act==='import')$('#fileInput').click();
@@ -1071,6 +1092,7 @@ function backdropAction(act){
 }
 function stopBackdropTools(){if(calibrate||backdropMove){calibrate=null;backdropMove=null;canvas.classList.remove('draw-active');if(!drawMode&&!measureMode)$('#drawHelp').classList.add('hidden');}}
 function closeModal(){
+ $('.modal-footer')?.classList.remove('hidden');
  modalOpen=false;$('#modalBackdrop').classList.add('hidden');
  if(modalPhase){modalPhase=null;markPhase(surfacePhase);}
 }
@@ -1189,6 +1211,7 @@ document.addEventListener('click',e=>{
     case 'restoreAllFrames':commit(()=>{project.frameEdits={};selected=null;});toast('Automatische frameconstructie hersteld');break;
     case 'fitSelectedBeam':{const obj=getSelected();if(selected?.type!=='beam'||!obj)break;const fit=M.fitBeamBetween(project,obj);if(!fit){toast('Geen twee passende steunvlakken rondom de balk gevonden');break;}commit(()=>{obj[obj.axis]=fit.start;obj.length=fit.length;});toast(`Balk passend gemaakt: ${fit.length} mm`);break;}
     case 'resetBtn':openNewProject(M.demoProject(),'Voorbeeldproject geopend als nieuw project');break;
+    case 'quickApply':applyQuickSizes();break;
     case 'openCutlist':showCutlist();break;case 'closeModal':closeModal();break;
     case 'showDocument':showDocument();break;
     case 'csvParts':if(DOCS){download(safeName()+'-onderdelenlijst.csv',DOCS.partsCSV(DOCS.partsList(project,M)),'text/csv;charset=utf-8');}break;

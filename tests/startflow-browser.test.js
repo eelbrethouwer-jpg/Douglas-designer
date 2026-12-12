@@ -43,8 +43,10 @@ for (const mobile of [false, true]) {
         assert.equal(after.items.length, before.items.length + 1);
         assert.notEqual(after.activeId, before.activeId);
         assert.equal(await browser.eval("document.querySelector('#welcomeLayer').getClientRects().length"), 0);
-        assert.equal(await browser.eval("document.querySelector('.phase-tab.active').dataset.phase"), 'room');
-        assert.ok(await browser.click('#roomContinue'));
+        assert.equal(await browser.eval("document.querySelector('.phase-tab.active').dataset.phase"), 'design');
+        // Alleen het ontwerp uit modules vraagt om maten; losse balken gaan direct naar 3D.
+        assert.equal(await browser.eval("document.querySelector('#quickApply')?.getClientRects().length||0"), index===0?1:0);
+        if(index===0)assert.ok(await browser.click('#quickApply'));
         assert.equal(await browser.eval("document.querySelector('.phase-tab.active').dataset.phase"), 'design');
         const saved = after.items.find(item => item.id === after.activeId);
         assert.match(saved.name,[/kamado/i,/overkapping/i,/pergola/i][index]);

@@ -21,7 +21,7 @@ for(const [width,height] of [[390,664],[375,553],[390,844]])test(`mobiel ontwerp
   await b.send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:2,mobile:true});
   await b.goto(url);
   await b.click('#welcomeTemplates [data-proj="template:0"]');
-  await b.click('#roomContinue');await b.eval(settle);
+  await b.click('#quickApply');await b.eval(settle);
   const m=await b.eval(measure);
   assert.ok(m.free>=60,'vrij tekenvlak '+m.free+'%');
   assert.deepEqual(m.small,[]);

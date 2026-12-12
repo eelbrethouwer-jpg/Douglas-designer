@@ -1,3 +1,9 @@
+## Keuze bij de start (gepubliceerd 12 december 2026)
+
+- Nieuw ontwerp kent twee werkwijzen: **Per balk tekenen** (leeg project in tekenstand) en **Snel ontwerpen** (voorbeeld of één vak).
+- Bij ontwerpen uit modules vul je direct breedte, diepte en hoogte in en zie je daarna het 3D-model. De verplichte stap Ruimte vervalt; Ruimte blijft bereikbaar via de onderbalk.
+- Voorbeelden met losse balken (overkapping, pergola) gaan direct naar 3D; hun maten zijn nog niet in één keer aan te passen.
+
 ## Mobiel ontwerpscherm (gepubliceerd 12 december 2026)
 
 - Op schermen tot 800 px vult het tekenvlak het scherm: compacte kop, geen fasetabs, onderin + Module, + Balk en **⋯ Meer**.

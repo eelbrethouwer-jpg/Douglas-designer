@@ -59,6 +59,10 @@ for(const width of [390,768,1400]){
    assert.ok(await b.eval(`document.documentElement.scrollWidth <= ${width}`));
 
    await tap('#welcomeTemplates [data-proj="template:0"]');
+   await phase('design');
+   await tap('#quickApply');
+   await openTools();
+   await tap('[data-phase=room]');
    await phase('room');
    const before=await saved();
    const cutPieces=await b.eval("document.querySelector('#statBeams').textContent");
@@ -115,9 +119,11 @@ for(const width of [390,768,1400]){
    await tap('[data-phase=start]');
    await phase('start');
    await tap('#newProject');
-   await phase('room');
+   await phase('design');
+   await tap('#quickApply');
    assert.notEqual((await saved()).id,firstProject.id);
    assert.deepEqual(await b.eval(dataFor(JSON.stringify(firstProject.id))),firstProject);
+   await openTools();
    await tap('[data-phase=start]');
    await tap(`#startProjects [data-proj="open:${firstProject.id}"]`);
    await phase('design');
