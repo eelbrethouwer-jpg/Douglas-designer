@@ -83,7 +83,7 @@ function toggleMeasureMode(active){
   $('#selectTool').classList.toggle('active',!active&&!drawMode);$('#drawTool').classList.toggle('active',drawMode);
   $('#drawHelp').classList.toggle('hidden',!active&&!drawMode);
   if(active)$('#drawHelp').textContent='Klik het eerste en daarna het tweede punt · magneet en raster gelden · Esc om te stoppen';
-  canvas.classList.toggle('draw-active',active);draw();
+  canvas.classList.toggle('draw-active',active);syncToolsButton();draw();
 }
 function toggleDrawMode(active){
   if(measureMode){measureMode=false;measureData=null;$('#measureTool').classList.remove('active');$('#measureTool').setAttribute('aria-pressed','false');}
@@ -94,7 +94,7 @@ function toggleDrawMode(active){
   $('#selectTool').setAttribute('aria-pressed',String(!active));
   $('#drawTool').setAttribute('aria-pressed',String(active));
   $('#drawHelp').classList.toggle('hidden',!active);
-  canvas.classList.toggle('draw-active',active);
+  canvas.classList.toggle('draw-active',active);syncToolsButton();
   draw();
 }
 function drawPoint(px,py){
@@ -190,7 +190,20 @@ function switchPanel(name){
    $('#selectionStrip').classList.add('hidden');
  }
  activePanel=name;$$('.side-tab').forEach(b=>b.classList.toggle('active',b.dataset.panel===name));$$('.sidebar-panel').forEach(p=>p.classList.toggle('hidden',p.id!==`panel-${name}`));}
+// Mobiel: hulpmiddelen staan achter "Meer"; tijdens tekenen of meten stopt dezelfde knop de modus.
+function setTools(open){
+  document.body?.classList?.toggle?.('tools-open',open);
+  syncToolsButton();draw();
+}
+function syncToolsButton(){
+  const b=$('#toolsToggle');if(!b)return;
+  const open=Boolean(document.body?.classList?.contains?.('tools-open'));
+  b.textContent=open?'✕ Sluiten':drawMode?'✓ Stop tekenen':measureMode?'✓ Stop meten':'⋯ Meer';
+  b.setAttribute?.('aria-expanded',String(open));
+}
 function markPhase(phase){
+  if(document.body?.dataset)document.body.dataset.phase=phase;
+  if(document.body?.classList?.contains?.('tools-open'))setTools(false);
   $$('.phase-tab').forEach(button=>{
     const active=button.dataset.phase===phase;
     button.classList.toggle('active',active);
@@ -1118,6 +1131,7 @@ document.addEventListener('click',e=>{
   if(beamCard && !b){setSelected('beam',beamCard.dataset.selectBeam);switchPanel('beams');return;}
   if(frameCard && !b){setSelected('frame',frameCard.dataset.selectFrame);switchPanel('beams');return;}
   if(!b)return;
+  if(b.closest?.('.draw-controls'))queueMicrotask(()=>setTools(false));
   if(b.dataset.phase){
     if(b.id==='roomContinue'&&!$('#obstacleForm').classList.contains('hidden')){
       toast('Sla het obstakel op of annuleer de wijziging.');
@@ -1135,6 +1149,12 @@ document.addEventListener('click',e=>{
   if(b.dataset.nudge){const [axis,delta]=b.dataset.nudge.split(':');const obj=getSelected();if((selected?.type==='beam'||selected?.type==='frame')&&obj&&['x','y','z'].includes(axis))commit(()=>{if(selected.type==='frame')M.editFrameBeam(project,selected.id,{[axis]:obj[axis]+Number(delta)});else obj[axis]+=Number(delta);});return;}
   switch(b.id){
     case 'undoBtn':history('undo');break;case 'redoBtn':history('redo');break;
+    case 'toolsToggle':{
+      const open=document.body.classList.contains('tools-open');
+      if(!open&&drawMode){toggleDrawMode(false);setTools(false);}
+      else if(!open&&measureMode){toggleMeasureMode(false);setTools(false);}
+      else setTools(!open);
+      break;}
     case 'homeBtn':switchBuildPhase('start');break;
     case 'manageProjects':showProjects();break;
     case 'shareBtn':showShare();break;

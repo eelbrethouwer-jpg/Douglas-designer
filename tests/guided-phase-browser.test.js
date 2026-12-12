@@ -39,6 +39,8 @@ for(const width of [390,768,1400]){
    }
    await b.eval('new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)))');
   };
+  // Mobiel: fasetabs en tekengereedschap staan op het ontwerpscherm achter "Meer".
+  const openTools=async()=>{if(width<=800&&await visible('#toolsToggle')&&!(await b.eval("document.body.classList.contains('tools-open')")))await tap('#toolsToggle');};
   const set=async(selector,value)=>b.eval(`(()=>{
    const e=document.querySelector(${JSON.stringify(selector)});
    e.value=${JSON.stringify(String(value))};
@@ -86,13 +88,16 @@ for(const width of [390,768,1400]){
    await tap('#roomContinue');
    await phase('design');
    assert.equal(await visible('#scene'),true);
-   for(const tool of ['#quickModuleBtn','#quickBeamBtn','#drawTool','#planTool','#scanTool','#measureTool'])
+   for(const tool of ['#quickModuleBtn','#quickBeamBtn'])assert.equal(await visible(tool),true,tool);
+   await openTools();
+   for(const tool of ['#drawTool','#planTool','#scanTool','#measureTool'])
     assert.equal(await visible(tool),true,tool);
    assert.equal(await b.eval("document.querySelector('#statBeams').textContent"),cutPieces);
    assert.deepEqual((await saved()).modules,before.modules);
 
    const configured=await saved();
    await b.goto(url);
+   await openTools();
    await tap('[data-phase=room]');
    await phase('room');
    assert.deepEqual(await saved(),configured);
@@ -106,6 +111,7 @@ for(const width of [390,768,1400]){
    await tap('#redoBtn');
    const firstProject=await saved();
 
+   await openTools();
    await tap('[data-phase=start]');
    await phase('start');
    await tap('#newProject');
@@ -118,6 +124,7 @@ for(const width of [390,768,1400]){
    assert.deepEqual(await saved(),firstProject);
 
    for(const name of ['check','build']){
+    await openTools();
     await tap(`[data-phase=${name}]`);
     await phase(name);
     assert.equal(await visible('#modalBackdrop'),true);
