@@ -1,3 +1,8 @@
+## Ongepubliceerd — STEP-export
+
+- Zaaglijst & materiaal → **↓ 3D-model (STEP)**: balken, panelen (ook schuin) en werkblad als losse solids in mm, Z omhoog, met de onderdeelcodes uit de onderdelenlijst.
+- Niet inbegrepen: modules/apparaten, verbindingen, beslag en de ruimte. Openen in een CAD-programma is nog niet handmatig geaccepteerd.
+
 ## v1.0.0 RC3 — Guided Build fase 2
 
 - Start bundelt lokale projecten, hervatten, een nieuw ontwerp en bestaande templates.
