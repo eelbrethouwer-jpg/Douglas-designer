@@ -83,7 +83,7 @@ function toggleMeasureMode(active){
   $('#selectTool').classList.toggle('active',!active&&!drawMode);$('#drawTool').classList.toggle('active',drawMode);
   $('#drawHelp').classList.toggle('hidden',!active&&!drawMode);
   if(active)$('#drawHelp').textContent='Klik het eerste en daarna het tweede punt · magneet en raster gelden · Esc om te stoppen';
-  canvas.classList.toggle('draw-active',active);draw();
+  canvas.classList.toggle('draw-active',active);syncToolsButton();draw();
 }
 function toggleDrawMode(active){
   if(measureMode){measureMode=false;measureData=null;$('#measureTool').classList.remove('active');$('#measureTool').setAttribute('aria-pressed','false');}
@@ -94,7 +94,7 @@ function toggleDrawMode(active){
   $('#selectTool').setAttribute('aria-pressed',String(!active));
   $('#drawTool').setAttribute('aria-pressed',String(active));
   $('#drawHelp').classList.toggle('hidden',!active);
-  canvas.classList.toggle('draw-active',active);
+  canvas.classList.toggle('draw-active',active);syncToolsButton();
   draw();
 }
 function drawPoint(px,py){
@@ -190,7 +190,20 @@ function switchPanel(name){
    $('#selectionStrip').classList.add('hidden');
  }
  activePanel=name;$$('.side-tab').forEach(b=>b.classList.toggle('active',b.dataset.panel===name));$$('.sidebar-panel').forEach(p=>p.classList.toggle('hidden',p.id!==`panel-${name}`));}
+// Mobiel: hulpmiddelen staan achter "Meer"; tijdens tekenen of meten stopt dezelfde knop de modus.
+function setTools(open){
+  document.body?.classList?.toggle?.('tools-open',open);
+  syncToolsButton();draw();
+}
+function syncToolsButton(){
+  const b=$('#toolsToggle');if(!b)return;
+  const open=Boolean(document.body?.classList?.contains?.('tools-open'));
+  b.textContent=open?'✕ Sluiten':drawMode?'✓ Stop tekenen':measureMode?'✓ Stop meten':'⋯ Meer';
+  b.setAttribute?.('aria-expanded',String(open));
+}
 function markPhase(phase){
+  if(document.body?.dataset)document.body.dataset.phase=phase;
+  if(document.body?.classList?.contains?.('tools-open'))setTools(false);
   $$('.phase-tab').forEach(button=>{
     const active=button.dataset.phase===phase;
     button.classList.toggle('active',active);
@@ -652,7 +665,7 @@ function materialsHTML(){
 }
 function cutlistHTML(){const p=M.boardPlan(project),warnings=M.warnings(project);
  const stockWarning=M.stockWarning(p,project.stockLength);
- let h=(stockWarning?`<div class="warning">${esc(stockWarning)}</div>`:'')+(DOCS?`<div class="right-foot-actions" style="flex-direction:row;flex-wrap:wrap;margin-bottom:16px"><button class="primary-btn" id="showDocument">▤ Bouwdocument (tekeningen + lijsten)</button><button class="outline-btn" id="csvParts">↓ Onderdelenlijst CSV</button></div>`:'')+`<div class="cut-kpis"><div class="cut-kpi"><small>Benodigde balken</small><strong>${p.boards.length} stuks</strong></div><div class="cut-kpi"><small>Zaagstukken</small><strong>${p.pieces}</strong></div><div class="cut-kpi"><small>Restlengte</small><strong>${(p.waste/1000).toFixed(2).replace('.',',')} m</strong></div><div class="cut-kpi"><small>Raming balken</small><strong>${timberEstimate(p)}</strong></div></div><h4 class="cut-section">ZAAGLIJST — DOUGLAS BALKEN PER PROFIEL</h4><table class="cuttable"><thead><tr><th>Onderdeel</th><th>Lengte (mm)</th><th>Aantal</th><th>Totaal</th></tr></thead><tbody>`;
+ let h=(stockWarning?`<div class="warning">${esc(stockWarning)}</div>`:'')+(DOCS?`<div class="right-foot-actions" style="flex-direction:row;flex-wrap:wrap;margin-bottom:16px"><button class="primary-btn" id="showDocument">▤ Bouwdocument (tekeningen + lijsten)</button><button class="outline-btn" id="csvParts">↓ Onderdelenlijst CSV</button><button class="outline-btn" id="stepExport" title="Balken, panelen en werkblad als solids voor CAD-programma's">↓ 3D-model (STEP)</button></div>`:'')+`<div class="cut-kpis"><div class="cut-kpi"><small>Benodigde balken</small><strong>${p.boards.length} stuks</strong></div><div class="cut-kpi"><small>Zaagstukken</small><strong>${p.pieces}</strong></div><div class="cut-kpi"><small>Restlengte</small><strong>${(p.waste/1000).toFixed(2).replace('.',',')} m</strong></div><div class="cut-kpi"><small>Raming balken</small><strong>${timberEstimate(p)}</strong></div></div><h4 class="cut-section">ZAAGLIJST — DOUGLAS BALKEN PER PROFIEL</h4><table class="cuttable"><thead><tr><th>Onderdeel</th><th>Lengte (mm)</th><th>Aantal</th><th>Totaal</th></tr></thead><tbody>`;
  for(const g of p.groups)h+=`<tr><td>${esc(g.name)}${g.profile!==M.DEFAULT_PROFILE?` <small style="color:#8a968d">${esc(M.PROFILES[g.profile]?.label??g.profile.replace('x',' × ')+' mm')}</small>`:''}</td><td>${fmt(g.length)}</td><td>${g.count}×</td><td>${fmt(g.length*g.count)} mm</td></tr>`;
  h+=`</tbody></table><h4 class="cut-section">GEOPTIMALISEERD ZAAGPLAN — HANDELSLENGTE ${fmt(project.stockLength)} MM</h4>`;
  p.boards.forEach((b,i)=>{h+=`<div class="bar-plan"><span class="bar-name">Balk ${i+1}${b.profile!==M.DEFAULT_PROFILE?`<br><small>${esc(b.profile)}</small>`:''}</span><div class="bar-track">`;b.cuts.forEach(c=>{const pct=c.length/project.stockLength*100;h+=`<div class="bar-segment" style="width:${pct}%" title="${esc(c.name)}: ${c.length} mm">${pct>11?fmt(c.length):''}</div>`;});h+=`<div class="bar-waste" style="flex:1"></div></div><span class="bar-remainder">${fmt(project.stockLength-b.used)} rest</span></div>`;});
@@ -689,15 +702,36 @@ function canLeaveProject(){
  toast('Sla het huidige ontwerp opnieuw op voordat je van project wisselt.');
  return false;
 }
+// Alleen ontwerpen uit modules kunnen in één keer van maat veranderen; losse balken niet.
+function showQuickSizes(){
+ if(!project.modules.length||project.plan)return;
+ const f=(id,label,value,min,max)=>`<label class="field">${label}<input id="${id}" type="number" inputmode="numeric" min="${min}" max="${max}" value="${value}"></label>`;
+ openModal('SNEL ONTWERPEN','Jouw maten',`<div class="quick-sizes">${f('quickWidth','Breedte (mm)',project.width,M.expectedWidth({...project,modules:project.modules.map(m=>({...m,width:M.TYPES[m.kind].min}))}),12000)}${f('quickDepth','Diepte (mm)',project.depth,400,2000)}${f('quickHeight','Hoogte (mm)',project.height,400,2500)}<button type="button" class="primary-btn" id="quickApply">Toon mijn ontwerp</button></div>`);
+ $('.modal-footer')?.classList.add('hidden');
+}
+function applyQuickSizes(){
+ const value=(id,now)=>{const n=Number($('#'+id).value);return Number.isFinite(n)&&n>0?Math.round(n):now;};
+ const width=value('quickWidth',project.width),depth=M.clamp(value('quickDepth',project.depth),400,2000),height=M.clamp(value('quickHeight',project.height),400,2500);
+ let fits=true;
+ if(width!==project.width||depth!==project.depth||height!==project.height)commit(()=>{
+  if(width!==project.width)fits=M.resizeProject(project,width);
+  project.depth=depth;project.height=height;
+ });
+ if(!fits){toast('Breedte te klein voor de gekozen modules');return;}
+ closeModal();setView('3d');
+}
 function projectAction(spec){
  const [act,...rest]=spec.split(':'),id=rest.join(':');
- const phase=surfacePhase==='start'?'room':'design';
- if(act==='new')return openNewProject({name:'Nieuw basisontwerp',modules:[{kind:'open',width:800,name:'Open vak'}],beams:[]},'Nieuw basisontwerp gestart',phase);
- else if(act==='free'){if(!openNewProject(M.freeProject(),null,phase))return false;setView('front');toggleDrawMode(true);return true;}
+ const quick=surfacePhase==='start';
+ if(act==='new'){
+  if(!openNewProject({name:'Nieuw basisontwerp',modules:[{kind:'open',width:800,name:'Open vak'}],beams:[]},'Nieuw basisontwerp gestart'))return false;
+  if(quick)showQuickSizes();return true;
+ }
+ else if(act==='free'){if(!openNewProject(M.freeProject(),null))return false;setView('front');toggleDrawMode(true);return true;}
  else if(act==='template'){
   const template=globalThis.DouglasStartontwerpen?.[id];
-  if(!template||!openNewProject({...template,id:M.uid()},'Startontwerp geopend als nieuw project',phase))return false;
-  setView('3d');return true;
+  if(!template||!openNewProject({...template,id:M.uid()},'Startontwerp geopend als nieuw project'))return false;
+  setView('3d');if(quick)showQuickSizes();return true;
  }
  else if(act==='demo')openNewProject(M.demoProject(),'Voorbeeld geopend');
  else if(act==='import')$('#fileInput').click();
@@ -1058,6 +1092,7 @@ function backdropAction(act){
 }
 function stopBackdropTools(){if(calibrate||backdropMove){calibrate=null;backdropMove=null;canvas.classList.remove('draw-active');if(!drawMode&&!measureMode)$('#drawHelp').classList.add('hidden');}}
 function closeModal(){
+ $('.modal-footer')?.classList.remove('hidden');
  modalOpen=false;$('#modalBackdrop').classList.add('hidden');
  if(modalPhase){modalPhase=null;markPhase(surfacePhase);}
 }
@@ -1118,6 +1153,7 @@ document.addEventListener('click',e=>{
   if(beamCard && !b){setSelected('beam',beamCard.dataset.selectBeam);switchPanel('beams');return;}
   if(frameCard && !b){setSelected('frame',frameCard.dataset.selectFrame);switchPanel('beams');return;}
   if(!b)return;
+  if(b.closest?.('.draw-controls'))queueMicrotask(()=>setTools(false));
   if(b.dataset.phase){
     if(b.id==='roomContinue'&&!$('#obstacleForm').classList.contains('hidden')){
       toast('Sla het obstakel op of annuleer de wijziging.');
@@ -1135,6 +1171,12 @@ document.addEventListener('click',e=>{
   if(b.dataset.nudge){const [axis,delta]=b.dataset.nudge.split(':');const obj=getSelected();if((selected?.type==='beam'||selected?.type==='frame')&&obj&&['x','y','z'].includes(axis))commit(()=>{if(selected.type==='frame')M.editFrameBeam(project,selected.id,{[axis]:obj[axis]+Number(delta)});else obj[axis]+=Number(delta);});return;}
   switch(b.id){
     case 'undoBtn':history('undo');break;case 'redoBtn':history('redo');break;
+    case 'toolsToggle':{
+      const open=document.body.classList.contains('tools-open');
+      if(!open&&drawMode){toggleDrawMode(false);setTools(false);}
+      else if(!open&&measureMode){toggleMeasureMode(false);setTools(false);}
+      else setTools(!open);
+      break;}
     case 'homeBtn':switchBuildPhase('start');break;
     case 'manageProjects':showProjects();break;
     case 'shareBtn':showShare();break;
@@ -1169,9 +1211,11 @@ document.addEventListener('click',e=>{
     case 'restoreAllFrames':commit(()=>{project.frameEdits={};selected=null;});toast('Automatische frameconstructie hersteld');break;
     case 'fitSelectedBeam':{const obj=getSelected();if(selected?.type!=='beam'||!obj)break;const fit=M.fitBeamBetween(project,obj);if(!fit){toast('Geen twee passende steunvlakken rondom de balk gevonden');break;}commit(()=>{obj[obj.axis]=fit.start;obj.length=fit.length;});toast(`Balk passend gemaakt: ${fit.length} mm`);break;}
     case 'resetBtn':openNewProject(M.demoProject(),'Voorbeeldproject geopend als nieuw project');break;
+    case 'quickApply':applyQuickSizes();break;
     case 'openCutlist':showCutlist();break;case 'closeModal':closeModal();break;
     case 'showDocument':showDocument();break;
     case 'csvParts':if(DOCS){download(safeName()+'-onderdelenlijst.csv',DOCS.partsCSV(DOCS.partsList(project,M)),'text/csv;charset=utf-8');}break;
+    case 'stepExport':if(window.DouglasStep){if(!window.DouglasStep.solids(project,M,DOCS).length){toast('Geen onderdelen om te exporteren');break;}download(safeName()+'.step',window.DouglasStep.toSTEP(project,M,DOCS),'model/step');toast('STEP-bestand aangemaakt');}break;
     case 'copyMaterials':if(MAT){const text=MAT.toText(MAT.build(project,M),project.name);(navigator.clipboard?.writeText?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast('Materiaallijst gekopieerd'),()=>toast('Kopiëren niet gelukt'));}break;
     case 'csvMaterials':if(MAT){download(safeName()+'-materiaallijst.csv',MAT.toCSV(MAT.build(project,M)),'text/csv;charset=utf-8');}break;
     case 'printBtn':window.print();break;case 'imageBtn':screenshot();break;

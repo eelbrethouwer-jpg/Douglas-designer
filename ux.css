@@ -107,6 +107,13 @@
 .start-projects p { color: #53685b; font-size: 13px; margin: 0; }
 .start-project small { font-weight: 500; }
 .start-actions button { text-align: left; justify-content: flex-start; }
+.start-mode { display: grid; gap: 8px; padding: 12px; border: 1px solid #dde5dd; border-radius: 12px; margin-bottom: 10px; }
+.start-mode h3 { margin: 0; font-size: 15px; }
+.start-mode p { margin: 0; font-size: 13px; color: #53685b; }
+.start-screen .start-mode .cut-section { display: none; }
+.quick-sizes { display: grid; gap: 4px; }
+.quick-sizes .field input { min-height: 44px; font-size: 16px; }
+.quick-sizes button { min-height: 48px; }
 @media(min-width: 640px) {
  .start-screen { padding-top: 32px; }
  .start-grid { grid-template-columns: minmax(0,1fr) minmax(0,1fr); }

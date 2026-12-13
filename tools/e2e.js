@@ -55,7 +55,7 @@ const scenarios=[
    t.ok('geen JS-fouten',b.errors().length===0,b.errors().join(' | '));}},
  {name:'bewerken blijft bewaard na herladen; wisselen tussen projecten behoudt beide',async run(b,t){
    await demo(b);await set(b,'#projectName','Keuken A');await sleep(300);
-   await b.click('#homeBtn');await b.click('#newProject');await b.click('#roomContinue');await sleep(400);
+   await b.click('#homeBtn');await b.click('#newProject');await b.click('#quickApply');await sleep(400);
    t.ok('nieuw project actief',await b.eval(`${activeProject}.name==='Nieuw basisontwerp'`));
    await b.goto(URL_);await sleep(400);
    t.ok('na herladen: zelfde actieve project',await b.eval(`${activeProject}.name==='Nieuw basisontwerp'`));
@@ -77,7 +77,6 @@ const scenarios=[
  {name:'overkapping van startontwerp tot zaagplan en bouwdocument',async run(b,t){
    await fresh(b);
    await b.click('#welcomeTemplates [data-proj="template:1"]');
-   await b.click('#roomContinue');
    await b.click('#openCutlist');
    const counts=()=>b.eval("Array.from(document.querySelectorAll('#modalContent .cut-kpi strong'),e=>e.textContent).slice(0,2)");
    const warning=()=>b.eval("document.querySelector('#modalContent').textContent.includes('Zaagplan onvolledig: 10 stuk(s)')");

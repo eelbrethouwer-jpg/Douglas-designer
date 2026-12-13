@@ -1,0 +1,35 @@
+/* Mobiel ontwerpscherm: tekenvlak schermvullend, hulpmiddelen achter "Meer". Desktop blijft ongewijzigd. */
+#toolsToggle{display:none}
+@media(max-width:800px){
+.topbar{height:calc(52px + env(safe-area-inset-top))}
+.topbar .brand-copy{display:none}
+.topbar .top-actions .icon-btn,.topbar .top-actions .outline-btn{width:44px;min-width:44px;min-height:44px;padding:0}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) .phase-nav{display:none}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))).tools-open .phase-nav{display:grid;position:fixed;top:calc(52px + env(safe-area-inset-top));left:0;right:0;z-index:23}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden){position:fixed;z-index:2;display:flex;flex-direction:column;left:0;right:0;top:calc(52px + env(safe-area-inset-top));bottom:calc(63px + env(safe-area-inset-bottom));padding:0;margin:0}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))).tools-open #stageArea:not(.hidden){top:calc(110px + env(safe-area-inset-top))}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .stage-toolbar{margin:0;padding:4px 6px;flex-direction:row;flex-wrap:nowrap;align-items:center;gap:6px}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .stage-toolbar>div:first-child,body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .stats,body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .stage-bottom,body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) #roomWorkspaceMode{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .view-controls{flex:1;min-width:0;display:flex;margin:0;padding:0}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .view-btn{flex:1;min-width:44px;min-height:44px;padding:0;font-size:13px}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .stage{flex:1;height:auto;min-height:0;max-height:none;border:0;border-radius:0}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .draw-controls,body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .draft-settings,body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .sketch-toolbar,body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .orientation,body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))):not(.tools-open) .stage-toolbar>button{display:none}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .quick-tools{top:auto;bottom:8px;left:8px;z-index:12}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .quick-button,body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) #toolsToggle{height:48px;min-width:80px;font-size:13px}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .quick-menu{top:auto;bottom:54px}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) #toolsToggle{display:block;position:absolute;right:8px;bottom:8px;z-index:12;border:1px solid #dfe5dc;border-radius:11px;background:#fff;color:#263d31;font-weight:760;padding:0 14px;box-shadow:0 3px 12px #21352912}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .stage-tools{top:8px;right:8px;bottom:auto}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .stage-tools button{width:44px;height:44px}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))) #stageArea:not(.hidden) .draw-help{top:8px;left:8px;right:60px;bottom:auto;transform:none}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))).tools-open #stageArea:not(.hidden) .draw-help{display:none}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))).tools-open #stageArea:not(.hidden) .stage-tools{display:none}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))).tools-open #stageArea:not(.hidden) .draw-controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));top:8px;left:8px;right:8px}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))).tools-open #stageArea:not(.hidden) .draw-control{min-height:48px;font-size:13px}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))).tools-open #stageArea:not(.hidden) .draft-settings{display:flex;top:122px;left:8px;right:auto}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))).tools-open #stageArea:not(.hidden) .draft-settings :is(select,button){min-height:44px;min-width:44px}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))).tools-open #stageArea:not(.hidden) .sketch-toolbar{display:flex;left:8px;right:8px;bottom:64px;font-size:13px}
+body:not([data-phase=start]):not([data-phase=room]):not(.room-editing):not(:has(#saveRecovery:not(.hidden))).tools-open #stageArea:not(.hidden) .sketch-toolbar :is(label,select,button){min-height:44px;font-size:13px}
+body:has(#selectionStrip:not(.hidden)) #stageArea .quick-tools,body:has(#selectionStrip:not(.hidden)) #stageArea #toolsToggle{bottom:66px!important}
+.mobile-tab{min-height:48px}
+.toast{bottom:calc(132px + env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 32px)}
+}

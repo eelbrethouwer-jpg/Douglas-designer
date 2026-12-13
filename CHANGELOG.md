@@ -1,3 +1,20 @@
+## Keuze bij de start (gepubliceerd 12 december 2026)
+
+- Nieuw ontwerp kent twee werkwijzen: **Per balk tekenen** (leeg project in tekenstand) en **Snel ontwerpen** (voorbeeld of één vak).
+- Bij ontwerpen uit modules vul je direct breedte, diepte en hoogte in en zie je daarna het 3D-model. De verplichte stap Ruimte vervalt; Ruimte blijft bereikbaar via de onderbalk.
+- Voorbeelden met losse balken (overkapping, pergola) gaan direct naar 3D; hun maten zijn nog niet in één keer aan te passen.
+
+## Mobiel ontwerpscherm (gepubliceerd 12 december 2026)
+
+- Op schermen tot 800 px vult het tekenvlak het scherm: compacte kop, geen fasetabs, onderin + Module, + Balk en **⋯ Meer**.
+- **⋯ Meer** toont tekenen, foto, plattegrond, scan, meten, raster, ruimtefoto en de fasen (incl. Controle). Tijdens tekenen of meten wordt dezelfde knop **Stop tekenen/meten**.
+- Desktop is niet gewijzigd. Handmatig op iPhone beoordeeld: werkt soepel.
+
+## STEP-export (gepubliceerd 12 december 2026)
+
+- Zaaglijst & materiaal → **↓ 3D-model (STEP)**: balken, panelen (ook schuin) en werkblad als losse solids in mm, Z omhoog, met de onderdeelcodes uit de onderdelenlijst.
+- Niet inbegrepen: modules/apparaten, verbindingen, beslag en de ruimte. Handmatig akkoord: openen in SolidCraft (voorbeeldontwerp) en exporteren op iPhone.
+
 ## v1.0.0 RC3 — Guided Build fase 2
 
 - Start bundelt lokale projecten, hervatten, een nieuw ontwerp en bestaande templates.
