@@ -136,7 +136,10 @@ function showSaveResult(result){
  }
 }
 function persist(){showSaveResult(store.save(project.id,project));}
-function commit(fn){const before=JSON.stringify(project);fn(project);project.width=M.expectedWidth(project);if(JSON.stringify(project)===before)return;undoStack.push(before);if(undoStack.length>40)undoStack.shift();redoStack=[];persist();render();}
+function commit(fn){const before=JSON.stringify(project);fn(project);project.width=M.expectedWidth(project);if(JSON.stringify(project)===before)return;
+ const was=JSON.parse(before),lost=was.id===project.id?M.reflowFrameEdits(was,project):0;
+ undoStack.push(before);if(undoStack.length>40)undoStack.shift();redoStack=[];persist();render();
+ if(lost)toast(`${lost} handmatige framewijziging(en) vervallen: die balk bestaat niet meer. Ongedaan maken herstelt ze.`);}
 function resetSession(){roomMoveMode=false;multi=[];undoStack=[];redoStack=[];selected=null;setSelected(null,null);toggleDrawMode(false);}
 // Nieuw project aanmaken en openen; het huidige project blijft ongemoeid in de lijst staan.
 function openNewProject(raw,msg,phase='design'){
@@ -470,7 +473,7 @@ function objects(){shapes=[];hitShapes=[];
   for(const s of sections){
     const {module:m,left,right}=s;const w=right-left;
     const owner={type:'module',id:m.id};
-    const cabY=115,cabH=Math.max(100,project.height-280),front=111,bodyD=Math.max(100,project.depth-250);
+    const cabY=115,cabH=Math.max(100,project.height-280-M.frameDrop(project)),front=111,bodyD=Math.max(100,project.depth-250);
     if(m.kind==='fridge'){
       box(left+8,cabY,front,w-16,cabH,bodyD,RGB.fridge,owner);
       box(left+15,cabY+8,front-6,w-30,cabH-16,15,'#495965',owner);

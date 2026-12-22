@@ -440,10 +440,14 @@
     if(b.axis==='y') return {x:b.x,y:b.y,z:b.z,w:s,h:b.length,d:t};
     return {x:b.x,y:b.y,z:b.z,w:s,h:t,d:b.length};
   }
+  // Het frame is ontworpen onder een werkblad van 24 mm met 1 mm speling: een dikker blad zakt het frame, een dunner blad
+  // tilt het op. De totale hoogte blijft gelijk. Zonder werkblad telt de dikte niet mee.
+  function frameDrop(p){return p.countertop?(p.countertopSpec||defaultCountertop()).thickness-defaultCountertop().thickness:0;}
+  function openingHeight(p){return p.height-325-frameDrop(p);} // tussen onder- en bovenligger
   function framePieces(p){
     const cuts=[], {sections,posts}=boundaries(p);
     if(!sections.length)return cuts;
-    const upper=p.height-125, lower=100, postLength=upper;
+    const upper=p.height-125-frameDrop(p), lower=100, postLength=upper;
     function put(name,axis,length,x,y,z,group,id){
       const patch=p.frameEdits?.[id];
       if(patch?.disabled)return null;
@@ -491,6 +495,48 @@
   function restoreFrameBeam(p,id){
     if(!p.frameEdits||!Object.hasOwn(p.frameEdits,id))return false;
     const edits={...p.frameEdits};delete edits[id];p.frameEdits=edits;return true;
+  }
+  // Handmatige wijzigingen zijn opgeslagen per positienummer met absolute maten. Na een maat- of modulewijziging brengt dit
+  // ze naar dezelfde balk (op module, niet op nummer) en houdt het verschil met de standaardbalk gelijk. Geeft het aantal
+  // wijzigingen terug dat verviel omdat de balk niet meer bestaat. Doet niets als de wijzigingen zelf zijn bewerkt.
+  function reflowFrameEdits(before,after){
+    const edits=before&&before.frameEdits;
+    if(!edits||!Object.keys(edits).length||JSON.stringify(edits)!==JSON.stringify(after.frameEdits))return 0;
+    const layout=p=>JSON.stringify([p.depth,p.height,frameDrop(p),p.modules.map(m=>[m.id,m.width])]);
+    if(layout(before)===layout(after))return 0;
+    const base=p=>new Map(framePieces({...p,frameEdits:{}}).map(b=>[b.id,b]));
+    const oldBase=base(before),newBase=base(after);
+    const was=before.modules.map(m=>m.id),now=after.modules.map(m=>m.id);
+    // Grenzen (staander + dwarsregels): eerst de buitenkanten en ongewijzigde paren, dan de rechter-, dan de linkerbuur.
+    const pair=(ids,i)=>[i?ids[i-1]:'start',i<ids.length?ids[i]:'end'];
+    const oldPairs=was.length?was.concat('end').map((_,i)=>pair(was,i)):[],newPairs=now.length?now.concat('end').map((_,i)=>pair(now,i)):[];
+    const boundary=new Map(),taken=new Set();
+    const claim=match=>oldPairs.forEach((o,i)=>{
+      if(boundary.has(i))return;
+      const j=newPairs.findIndex((n,k)=>!taken.has(k)&&match(o,n,i,k));
+      if(j>=0){boundary.set(i,j);taken.add(j);}
+    });
+    claim(([l,r],[nl,nr])=>(l==='start'&&nl==='start')||(r==='end'&&nr==='end'));
+    claim(([l,r],[nl,nr])=>l===nl&&r===nr);
+    claim(([,r],[,nr])=>r===nr);
+    claim(([l],[nl])=>l===nl);
+    // Een wissel van modules: de tussenstaander houdt zijn plek als de modules links en rechts nog bestaan.
+    claim(([l,r],n,i,k)=>i===k&&now.includes(l)&&now.includes(r));
+    const next={};let lost=0;
+    for(const [id,patch] of Object.entries(edits)){
+      const post=/^frame-(post|cross)-(\d+)(-.*)$/.exec(id),rail=/^frame-rail-(\d+)(-.*)$/.exec(id);
+      if(!oldBase.has(id)){next[id]=patch;continue;}
+      let target=null;
+      if(post){const j=boundary.get(Number(post[2]));if(j!==undefined)target=`frame-${post[1]}-${j}${post[3]}`;}
+      else if(rail){const j=now.indexOf(was[Number(rail[1])]);if(j>=0)target=`frame-rail-${j}${rail[2]}`;}
+      if(!target||!newBase.has(target)){lost++;continue;}
+      const from=oldBase.get(id),to=newBase.get(target),moved={...patch};
+      for(const k of ['x','y','z','length'])if(patch[k]!==undefined)moved[k]=to[k]+(patch[k]-from[k]);
+      if(moved.length!==undefined)moved.length=clamp(moved.length,50,6500);
+      next[target]=moved;
+    }
+    after.frameEdits=next;
+    return lost;
   }
   // Geometry-only fit: use the actual face-to-face gap between TWO existing
   // supports, never a guessed stock size. The transverse beam cross-section
@@ -637,7 +683,7 @@
       const min=TYPES[s.module.kind].min;
       if(s.module.width<min)result.push(`${s.module.name}: opening ${s.module.width} mm, richtwaarde ${min} mm.`);
     }
-    const openingH=p.height-325,interiorD=p.depth-200; // tussen onder- en bovenligger; tussen voor- en achterstaander
+    const openingH=openingHeight(p),interiorD=p.depth-200; // tussen onder- en bovenligger; tussen voor- en achterstaander
     for(const m of p.modules){
       const a=m.appliance;if(!a||!(m.kind==='fridge'||m.kind==='kamado'))continue;
       const label=m.kind==='fridge'?'Koelkast':'Kamado',issues=[];
@@ -664,5 +710,5 @@
     if(cf.unsupported.length)result.push(`${cf.unsupported.length} losse balk(en) raken geen andere balk of de grond: ${cf.unsupported.slice(0,3).map(b=>b.name).join(', ')}${cf.unsupported.length>3?', …':''}.`);
     return result;
   }
-  return {TYPES,PROFILES,PANEL_KINDS,normalizePanels,editPanel,ZONE_KINDS,normalizePlan,planFrame,normalizeScan,scanScale,normalizeBackdrop,backdropScale,arrayBeams,moveBeams,normalizeReference,defaultCountertop,normalizeCountertop,countertopBox,normalizeAppliance,beamContacts,conflicts,DEFAULT_PROFILE,profileOf,uid,clamp,defaultMaterials,normalizeMaterials,demoProject,freeProject,normalizeProject,editFrameBeam,restoreFrameBeam,resizeBeamEndpoint,drawingBeam,expectedWidth,resizeProject,boundaries,beamBox,framePieces,allBeams,fitBeamBetween,rafterCuts,stockWarning,boardPlan,warnings};
+  return {TYPES,PROFILES,PANEL_KINDS,normalizePanels,editPanel,ZONE_KINDS,normalizePlan,planFrame,normalizeScan,scanScale,normalizeBackdrop,backdropScale,arrayBeams,moveBeams,normalizeReference,defaultCountertop,normalizeCountertop,countertopBox,normalizeAppliance,beamContacts,conflicts,DEFAULT_PROFILE,profileOf,uid,clamp,defaultMaterials,normalizeMaterials,demoProject,freeProject,normalizeProject,editFrameBeam,restoreFrameBeam,resizeBeamEndpoint,drawingBeam,reflowFrameEdits,frameDrop,openingHeight,expectedWidth,resizeProject,boundaries,beamBox,framePieces,allBeams,fitBeamBetween,rafterCuts,stockWarning,boardPlan,warnings};
 });

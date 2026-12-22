@@ -58,7 +58,7 @@
         `${ct.w} × ${ct.d} mm + ${m.wastePct}% verlies`));
     }
     const frontMods = p.modules.filter(x => x.kind === 'doors' || x.kind === 'drawers');
-    const openingHeight = Math.max(0, p.height - 325); // tussen onder- en bovenligger
+    const openingHeight = Math.max(0, M.openingHeight(p));
     if (frontMods.length && openingHeight > 0) {
       const area = frontMods.reduce((s, x) => s + x.width * openingHeight, 0) / 1e6;
       panels.push(line('fronten', 'Frontpanelen deuren/lades (m²)', ceil1(area * waste), 'm²',

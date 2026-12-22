@@ -1,5 +1,11 @@
 ## Keuze bij de start (gepubliceerd 12 december 2026)
 
+## Ongepubliceerd — werkblad boven op het frame; framewijzigingen blijven bij hun balk
+
+- Een dikker of dunner werkblad schuift de bovenregels mee; de totale hoogte blijft gelijk en de staanders in de zaaglijst worden korter of langer. Voorheen zakte een blad van 40 mm 15 mm door het frame. **Let op:** bestaande ontwerpen met een andere dikte dan 24 mm krijgen daardoor andere staanderlengtes.
+- Handmatig aangepaste framebalken volgen hun module bij verbreden, verplaatsen of verwijderen van modules en bij andere diepte of hoogte. Vervalt een balk, dan meldt de app dat; Ongedaan maken herstelt.
+- Opening voor apparaten en frontpanelen rekent met de werkbladdikte.
+
 - Nieuw ontwerp kent twee werkwijzen: **Per balk tekenen** (leeg project in tekenstand) en **Snel ontwerpen** (voorbeeld of één vak).
 - Bij ontwerpen uit modules vul je direct breedte, diepte en hoogte in en zie je daarna het 3D-model. De verplichte stap Ruimte vervalt; Ruimte blijft bereikbaar via de onderbalk.
 - Voorbeelden met losse balken (overkapping, pergola) gaan direct naar 3D; hun maten zijn nog niet in één keer aan te passen.
