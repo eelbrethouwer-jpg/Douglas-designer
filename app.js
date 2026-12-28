@@ -644,7 +644,7 @@ function faceContains(pts,x,y){let inside=false;for(let a=0,b=pts.length-1;a<pts
   if(((pts[a].y>y)!=(pts[b].y>y))&&(x<(pts[b].x-pts[a].x)*(y-pts[a].y)/(pts[b].y-pts[a].y)+pts[a].x))inside=!inside;
   }return inside;}
 function hit(x,y){if(gpu.ready)return gpu.pick(shapes,x,y);for(let i=hitShapes.length-1;i>=0;i--)if(faceContains(hitShapes[i].verts,x,y))return hitShapes[i].owner;return null;}
-function setView(v){if(v==='iso')v='3d';if(v==='right')v='side';currentView=v;camera.panX=0;camera.panY=0;snapHint=null;const views={ '3d':[-.62,.32],front:[0,0],side:[-Math.PI/2,0],top:[-.01,-Math.PI/2+.012],bottom:[-.01,Math.PI/2-.012]};[camera.yaw,camera.pitch]=views[v]||views['3d'];$$('.view-btn').forEach(b=>b.classList.toggle('selected',b.dataset.view===v));draw();}
+function setView(v){if(v==='iso')v='3d';if(v==='right')v='side';currentView=v;camera.panX=0;camera.panY=0;snapHint=null;const views={ '3d':[-.62,.32],front:[0,0],side:[-Math.PI/2,0],top:[-.01,-Math.PI/2+.012],bottom:[-.01,Math.PI/2-.012]};[camera.yaw,camera.pitch]=views[v]||views['3d'];$$('.view-btn').forEach(b=>{const on=b.dataset.view===v;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));});draw();}
 function materialsHTML(){
  if(!MAT)return '';
  const list=MAT.build(project,M),s=list.settings;
@@ -1502,7 +1502,7 @@ canvas.addEventListener('pointermove',e=>{if(armedBeamType && pointers.size<2 &&
   }else if(viewAxes()){
     // 2D: drag empty canvas to pan instead of unexpectedly orbiting away from the plan.
     camera.panX+=dx;camera.panY+=dy;draw();
-  }else{camera.yaw+=dx*.008;camera.pitch=M.clamp(camera.pitch+dy*.006,-1.557,1.557);currentView='custom';Array.from(document.querySelectorAll('.view-btn')).forEach(b=>b.classList.remove('selected'));draw();}}
+  }else{camera.yaw+=dx*.008;camera.pitch=M.clamp(camera.pitch+dy*.006,-1.557,1.557);currentView='custom';Array.from(document.querySelectorAll('.view-btn')).forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false');});draw();}}
 });
 function pointerEnd(e){
   if(!pointers.has(e.pointerId))return;
