@@ -1,4 +1,4 @@
-/* Douglas Designer — STEP-export (ISO 10303-21, AP214) voor parametrische CAD-programma's.
+/* Douglas Designer — 3D-export: STEP (ISO 10303-21, AP214) voor CAD en USDZ voor AR Quick Look (iPhone/iPad).
    Pure functies, geen DOM en geen afhankelijkheden. Eenheden: millimeters.
    Elke balk, elk paneel en het werkblad wordt een eigen gesloten solid. Maatvoering voor controle;
    dit is geen constructieberekening en bevat geen verbindingen, beslag of apparatuur. */
@@ -32,16 +32,17 @@
     [0, 4, 5, 1], [2, 3, 7, 6]  // onder, boven
   ];
 
-  function solids(p, M, D) {
+  function solids(p, M, D, colors = {}) {
+    const wood = colors.wood || '#b8824f', top = colors.top || '#696f70';
     const codes = new Map(D ? D.partsList(p, M).map(r => [r.id, r.code]) : []);
     const label = (id, name) => (codes.has(id) ? codes.get(id) + ' ' : '') + name;
     const list = [];
-    const add = (name, q) => {
-      if (q.w > 0 && q.h > 0 && q.d > 0) list.push({name, corners: boxCorners(q).map(toCad)});
+    const add = (name, q, color) => {
+      if (q.w > 0 && q.h > 0 && q.d > 0) list.push({name, color, corners: boxCorners(q).map(toCad)});
     };
-    for (const b of M.allBeams(p)) add(label(b.id, b.name), M.beamBox(b));
-    for (const q of p.panels || []) add(label(q.id, q.name), q);
-    if (p.countertop) add('Werkblad', M.countertopBox(p));
+    for (const b of M.allBeams(p)) add(label(b.id, b.name), M.beamBox(b), wood);
+    for (const q of p.panels || []) add(label(q.id, q.name), q, q.color);
+    if (p.countertop) add('Werkblad', M.countertopBox(p), top);
     return list;
   }
 
@@ -140,5 +141,101 @@
       'ENDSEC;', 'DATA;', ...data, 'ENDSEC;', 'END-ISO-10303-21;', ''].join('\r\n');
   }
 
-  return {solids, toSTEP};
+  // ---------- USDZ voor AR Quick Look: meters, Y omhoog, voorkant naar +Z, 1:1 op ware grootte ----------
+  // CAD (Z omhoog) → USD (Y omhoog) is een zuivere draaiing, dus de vlakken blijven naar buiten wijzen.
+  const toUsd = ([x, y, z]) => [x, z, -y];
+  const coord = n => String(Math.round(n * 1e6) / 1e6 || 0);
+  const triple = v => `(${v.map(coord).join(', ')})`;
+  const hexColor = c => (/^#[0-9a-f]{6}$/i.test(c || '') ? c : '#b8824f').toLowerCase();
+  const linear = c => [1, 3, 5].map(i => {
+    const v = parseInt(c.slice(i, i + 2), 16) / 255;
+    return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  });
+
+  function usda(list) {
+    const meshes = list.map(s => ({color: hexColor(s.color), points: s.corners.map(toUsd)}));
+    // Midden van het ontwerp op het aangetikte punt; hoogte 0 blijft de grond.
+    const all = meshes.flatMap(m => m.points);
+    const span = i => all.reduce((r, p) => [Math.min(r[0], p[i]), Math.max(r[1], p[i])], [Infinity, -Infinity]);
+    const [x, y, z] = [span(0), span(1), span(2)];
+    const shift = [(x[0] + x[1]) / 2, Math.min(0, y[0]), (z[0] + z[1]) / 2];
+    const out = ['#usda 1.0', '(', '    defaultPrim = "Design"', '    metersPerUnit = 1', '    upAxis = "Y"', ')', '',
+      'def Xform "Design"', '{', '    def Scope "Materials"', '    {'];
+    for (const color of new Set(meshes.map(m => m.color))) {
+      const id = 'c_' + color.slice(1);
+      out.push(`        def Material "${id}"`, '        {',
+        `            token outputs:surface.connect = </Design/Materials/${id}/Surface.outputs:surface>`,
+        '            def Shader "Surface"', '            {',
+        '                uniform token info:id = "UsdPreviewSurface"',
+        `                color3f inputs:diffuseColor = ${triple(linear(color))}`,
+        '                float inputs:roughness = 0.8',
+        '                float inputs:metallic = 0',
+        '                token outputs:surface',
+        '            }', '        }');
+    }
+    out.push('    }');
+    meshes.forEach((m, n) => {
+      const points = [], normals = [];
+      for (const f of FACES) {
+        // FACES verwijst naar CAD-hoekpunten; de draaiing naar USD behoudt de draairichting.
+        const q = f.map(i => m.points[i].map((v, k) => (v - shift[k]) / 1000));
+        const normal = unit(cross(sub(q[1], q[0]), sub(q[3], q[0])));
+        for (const p of q) { points.push(triple(p)); normals.push(triple(normal)); }
+      }
+      out.push(`    def Mesh "part_${n + 1}" (`, '        prepend apiSchemas = ["MaterialBindingAPI"]', '    )', '    {',
+        `        int[] faceVertexCounts = [${FACES.map(() => 4).join(', ')}]`,
+        `        int[] faceVertexIndices = [${points.map((_, i) => i).join(', ')}]`,
+        `        point3f[] points = [${points.join(', ')}]`,
+        `        normal3f[] normals = [${normals.join(', ')}] (`, '            interpolation = "faceVarying"', '        )',
+        '        uniform token subdivisionScheme = "none"',
+        `        rel material:binding = </Design/Materials/c_${m.color.slice(1)}>`,
+        '    }');
+    });
+    out.push('}', '');
+    return out.join('\n');
+  }
+
+  function crc32(bytes) {
+    let c = 0xffffffff;
+    for (const b of bytes) {
+      c ^= b;
+      for (let k = 0; k < 8; k++) c = (c >>> 1) ^ (0xedb88320 & -(c & 1));
+    }
+    return (c ^ 0xffffffff) >>> 0;
+  }
+
+  // USDZ is een zip zonder compressie waarin de inhoud op een veelvoud van 64 bytes begint.
+  function usdz(filename, text) {
+    const data = new TextEncoder().encode(text), name = new TextEncoder().encode(filename);
+    const extra = 4 + (64 - (30 + name.length + 4) % 64) % 64;
+    const start = 30 + name.length + extra, central = start + data.length, end = central + 46 + name.length;
+    const out = new Uint8Array(end + 22), view = new DataView(out.buffer);
+    const u16 = (at, v) => view.setUint16(at, v, true), u32 = (at, v) => view.setUint32(at, v >>> 0, true);
+    const crc = crc32(data);
+    // versie, vlaggen, methode (0 = opslaan), tijd, datum (1-1-1980), crc, groottes, naamlengte
+    const common = at => {
+      u16(at, 20); u16(at + 2, 0); u16(at + 4, 0); u16(at + 6, 0); u16(at + 8, 0x21);
+      u32(at + 10, crc); u32(at + 14, data.length); u32(at + 18, data.length); u16(at + 22, name.length);
+    };
+    u32(0, 0x04034b50); common(4); u16(28, extra); out.set(name, 30);
+    u16(30 + name.length, 0x1986); u16(32 + name.length, extra - 4);
+    out.set(data, start);
+    u32(central, 0x02014b50); u16(central + 4, 20); common(central + 6); out.set(name, central + 46);
+    u32(end, 0x06054b50); u16(end + 8, 1); u16(end + 10, 1); u32(end + 12, end - central); u32(end + 16, central);
+    return out;
+  }
+
+  function toUSDZ(p, M, D, colors) {
+    const list = solids(p, M, D, colors);
+    if (!list.length) throw new Error('Geen onderdelen om te tonen');
+    return usdz('design.usda', usda(list));
+  }
+
+  // Kubus van exact 1000 mm om de schaal van de camera ter plekke te controleren.
+  function testBlockUSDZ() {
+    const corners = boxCorners({x: 0, y: 0, z: 0, w: 1000, h: 1000, d: 1000}).map(toCad);
+    return usdz('design.usda', usda([{color: '#d4a16b', corners}]));
+  }
+
+  return {solids, toSTEP, toUSDZ, testBlockUSDZ};
 });

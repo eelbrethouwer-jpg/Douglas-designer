@@ -665,7 +665,7 @@ function materialsHTML(){
 }
 function cutlistHTML(){const p=M.boardPlan(project),warnings=M.warnings(project);
  const stockWarning=M.stockWarning(p,project.stockLength);
- let h=(stockWarning?`<div class="warning">${esc(stockWarning)}</div>`:'')+(DOCS?`<div class="right-foot-actions" style="flex-direction:row;flex-wrap:wrap;margin-bottom:16px"><button class="primary-btn" id="showDocument">▤ Bouwdocument (tekeningen + lijsten)</button><button class="outline-btn" id="csvParts">↓ Onderdelenlijst CSV</button><button class="outline-btn" id="stepExport" title="Balken, panelen en werkblad als solids voor CAD-programma's">↓ 3D-model (STEP)</button></div>`:'')+`<div class="cut-kpis"><div class="cut-kpi"><small>Benodigde balken</small><strong>${p.boards.length} stuks</strong></div><div class="cut-kpi"><small>Zaagstukken</small><strong>${p.pieces}</strong></div><div class="cut-kpi"><small>Restlengte</small><strong>${(p.waste/1000).toFixed(2).replace('.',',')} m</strong></div><div class="cut-kpi"><small>Raming balken</small><strong>${timberEstimate(p)}</strong></div></div><h4 class="cut-section">ZAAGLIJST — DOUGLAS BALKEN PER PROFIEL</h4><table class="cuttable"><thead><tr><th>Onderdeel</th><th>Lengte (mm)</th><th>Aantal</th><th>Totaal</th></tr></thead><tbody>`;
+ let h=(stockWarning?`<div class="warning">${esc(stockWarning)}</div>`:'')+(DOCS?`<div class="right-foot-actions" style="flex-direction:row;flex-wrap:wrap;margin-bottom:16px"><button class="primary-btn" id="showDocument">▤ Bouwdocument (tekeningen + lijsten)</button><button class="outline-btn" id="csvParts">↓ Onderdelenlijst CSV</button><button class="outline-btn" id="stepExport" title="Balken, panelen en werkblad als solids voor CAD-programma's">↓ 3D-model (STEP)</button><button class="outline-btn" id="showAR">◈ Op ware grootte (AR)</button></div>`:'')+`<div class="cut-kpis"><div class="cut-kpi"><small>Benodigde balken</small><strong>${p.boards.length} stuks</strong></div><div class="cut-kpi"><small>Zaagstukken</small><strong>${p.pieces}</strong></div><div class="cut-kpi"><small>Restlengte</small><strong>${(p.waste/1000).toFixed(2).replace('.',',')} m</strong></div><div class="cut-kpi"><small>Raming balken</small><strong>${timberEstimate(p)}</strong></div></div><h4 class="cut-section">ZAAGLIJST — DOUGLAS BALKEN PER PROFIEL</h4><table class="cuttable"><thead><tr><th>Onderdeel</th><th>Lengte (mm)</th><th>Aantal</th><th>Totaal</th></tr></thead><tbody>`;
  for(const g of p.groups)h+=`<tr><td>${esc(g.name)}${g.profile!==M.DEFAULT_PROFILE?` <small style="color:#8a968d">${esc(M.PROFILES[g.profile]?.label??g.profile.replace('x',' × ')+' mm')}</small>`:''}</td><td>${fmt(g.length)}</td><td>${g.count}×</td><td>${fmt(g.length*g.count)} mm</td></tr>`;
  h+=`</tbody></table><h4 class="cut-section">GEOPTIMALISEERD ZAAGPLAN — HANDELSLENGTE ${fmt(project.stockLength)} MM</h4>`;
  p.boards.forEach((b,i)=>{h+=`<div class="bar-plan"><span class="bar-name">Balk ${i+1}${b.profile!==M.DEFAULT_PROFILE?`<br><small>${esc(b.profile)}</small>`:''}</span><div class="bar-track">`;b.cuts.forEach(c=>{const pct=c.length/project.stockLength*100;h+=`<div class="bar-segment" style="width:${pct}%" title="${esc(c.name)}: ${c.length} mm">${pct>11?fmt(c.length):''}</div>`;});h+=`<div class="bar-waste" style="flex:1"></div></div><span class="bar-remainder">${fmt(project.stockLength-b.used)} rest</span></div>`;});
@@ -1096,6 +1096,21 @@ function closeModal(){
  modalOpen=false;$('#modalBackdrop').classList.add('hidden');
  if(modalPhase){modalPhase=null;markPhase(surfacePhase);}
 }
+// AR Quick Look (iPhone/iPad): Safari opent een <a rel="ar"> met alleen een afbeelding erin direct in de camera.
+let arUrls=[];
+function showAR(){
+ const S=window.DouglasStep;if(!S)return;
+ arUrls.forEach(u=>URL.revokeObjectURL(u));arUrls=[];
+ const link=(id,bytes,file,title)=>{const url=URL.createObjectURL(new Blob([bytes],{type:'model/vnd.usdz+zip'}));arUrls.push(url);
+  return `<figure style="margin:0;text-align:center;width:150px"><a id="${id}" rel="ar" href="${url}#allowsContentScaling=0" download="${file}"><img src="app-icon-192.png" alt="${title}" width="120" height="120" style="border-radius:14px"></a><figcaption class="mini-note">${title}</figcaption></figure>`;};
+ const colors={wood:R.colorOf('wood',project.style?.wood),top:R.colorOf('top',project.style?.top)};
+ const design=S.solids(project,M,DOCS).length?link('arDesign',S.toUSDZ(project,M,DOCS,colors),safeName()+'.usdz','Mijn ontwerp'):'<p class="mini-note">Dit ontwerp heeft nog geen onderdelen.</p>';
+ const supported=document.createElement('a').relList?.supports?.('ar');
+ openModal('AR','Op ware grootte in de tuin',
+  (supported?'':'<div class="warning">Dit apparaat of deze browser kan geen AR tonen. Open je ontwerp in Safari op je iPhone (via Delen).</div>')+
+  `<div style="display:flex;gap:16px;flex-wrap:wrap;margin:12px 0">${design}${link('arTestBlock',S.testBlockUSDZ(),'proefblok-1000mm.usdz','Proefblok 1000 mm')}</div>`+
+  `<div class="notice-small">Tik op een afbeelding, kies <strong>AR</strong> en beweeg je iPhone rustig boven de grond. Controleer eerst het proefblok met een rolmaat: elke zijde hoort 1000 mm te zijn. Foto's, ruimte, apparaten en 3D-scan staan niet in dit model. Een wijziging in je ontwerp zie je nadat je dit venster opnieuw opent.</div>`);
+}
 function safeName(){return (project.name||'douglas').replace(/[^a-z0-9]+/gi,'-').replace(/^-|-$/g,'').toLowerCase()||'douglas';}
 function download(name,text,type='application/json'){const b=new Blob([text],{type}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
 function exportProject(){download('douglas-designer-project.json',JSON.stringify(project,null,2));toast('Projectbestand aangemaakt');}
@@ -1214,6 +1229,7 @@ document.addEventListener('click',e=>{
     case 'quickApply':applyQuickSizes();break;
     case 'openCutlist':showCutlist();break;case 'closeModal':closeModal();break;
     case 'showDocument':showDocument();break;
+    case 'showAR':showAR();break;
     case 'csvParts':if(DOCS){download(safeName()+'-onderdelenlijst.csv',DOCS.partsCSV(DOCS.partsList(project,M)),'text/csv;charset=utf-8');}break;
     case 'stepExport':if(window.DouglasStep){if(!window.DouglasStep.solids(project,M,DOCS).length){toast('Geen onderdelen om te exporteren');break;}download(safeName()+'.step',window.DouglasStep.toSTEP(project,M,DOCS),'model/step');toast('STEP-bestand aangemaakt');}break;
     case 'copyMaterials':if(MAT){const text=MAT.toText(MAT.build(project,M),project.name);(navigator.clipboard?.writeText?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast('Materiaallijst gekopieerd'),()=>toast('Kopiëren niet gelukt'));}break;
