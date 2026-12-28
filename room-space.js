@@ -77,7 +77,17 @@ function warnings(project,room){if(!room?.enabled)return [];const o=orientation(
 }
 function footprint(project,room){const p=[[0,0,0],[project.width,0,0],[project.width,0,project.depth],[0,0,project.depth]];return p.map(v=>transformKitchen(v,project,room));}
 function floorMap(u,v,corners){if(!Array.isArray(corners)||corners.length!==4)return null;const [a,b,c,d]=corners;
- // Bilinear approximation: useful for a photo overlay, not a measured camera solution.
+ // Perspective (homography) from the unit floor square to the four marked corners, so that straight
+ // floor lines stay straight in the photo. Indicative only: it does not measure heights or the room.
+ const turns=corners.map((p,i)=>{const q=corners[(i+1)%4],r=corners[(i+2)%4];return (q[0]-p[0])*(r[1]-q[1])-(q[1]-p[1])*(r[0]-q[0]);});
+ if(turns.every(t=>t>1e-9)||turns.every(t=>t<-1e-9)){
+  const dx1=b[0]-c[0],dx2=d[0]-c[0],sx=a[0]-b[0]+c[0]-d[0];
+  const dy1=b[1]-c[1],dy2=d[1]-c[1],sy=a[1]-b[1]+c[1]-d[1];
+  const den=dx1*dy2-dx2*dy1,g=(sx*dy2-dx2*sy)/den,h=(dx1*sy-sx*dy1)/den,w=g*u+h*v+1;
+  if(w>1e-6)return [((b[0]-a[0]+g*b[0])*u+(d[0]-a[0]+h*d[0])*v+a[0])/w,
+   ((b[1]-a[1]+g*b[1])*u+(d[1]-a[1]+h*d[1])*v+a[1])/w];
+ }
+ // Crossed or collapsed corner order (or a point beyond the horizon): keep the simple bilinear sketch.
  return [(1-u)*(1-v)*a[0]+u*(1-v)*b[0]+u*v*c[0]+(1-u)*v*d[0],
  (1-u)*(1-v)*a[1]+u*(1-v)*b[1]+u*v*c[1]+(1-u)*v*d[1]];
 }

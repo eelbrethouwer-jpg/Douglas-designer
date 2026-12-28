@@ -64,3 +64,22 @@ test('obstacles are optional for old rooms and preserve valid millimetres across
  assert.equal(R.obstacleOutside({...item,height:room.height+1},room),true);
  assert.equal(raw.obstacles[2].name,' Pilaar ');
 });
+
+// Synthetic pinhole camera: stands 1.6 m high, 2.5 m in front of a 4500 x 3200 mm floor.
+function photographFloor(x,z){
+ const tilt=0.4,dx=x-1800,dy=-1600,dz=z+2500;
+ const down=-dy*Math.cos(tilt)-dz*Math.sin(tilt),ahead=-dy*Math.sin(tilt)+dz*Math.cos(tilt);
+ return [0.5+0.7*dx/ahead,0.5+0.9*down/ahead];
+}
+test('photo overlay follows camera perspective for floor points between the marked corners',()=>{
+ const width=4500,depth=3200;
+ const corners=[[0,0],[width,0],[width,depth],[0,depth]].map(([x,z])=>photographFloor(x,z));
+ for(const [u,v] of [[0,0],[1,0],[1,1],[0,1],[.5,.5],[.25,.75],[.8,.2],[1.05,-.02]]){
+  const got=R.floorMap(u,v,corners),want=photographFloor(u*width,v*depth);
+  assert.ok(Math.hypot(got[0]-want[0],got[1]-want[1])<1e-9,`floor point ${u},${v}: ${got} != ${want}`);
+ }
+});
+test('crossed or collapsed floor corners still give finite overlay points',()=>{
+ for(const corners of [[[0,1],[1,0],[1,1],[0,0]],[[0,0],[.5,0],[1,0],[0,1]],[[.5,.5],[.5,.5],[.5,.5],[.5,.5]]])
+  for(const [u,v] of [[0,0],[.5,.5],[1,1]])assert.ok(R.floorMap(u,v,corners).every(Number.isFinite));
+});
