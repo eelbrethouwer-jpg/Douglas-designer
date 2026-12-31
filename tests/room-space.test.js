@@ -64,3 +64,18 @@ test('obstacles are optional for old rooms and preserve valid millimetres across
  assert.equal(R.obstacleOutside({...item,height:room.height+1},room),true);
  assert.equal(raw.obstacles[2].name,' Pilaar ');
 });
+test('crossed or collapsed floor corners still give finite overlay points',()=>{
+ for(const corners of [[[0,1],[1,0],[1,1],[0,0]],[[0,0],[.5,0],[1,0],[0,1]],[[.5,.5],[.5,.5],[.5,.5],[.5,.5]]])
+  for(const [u,v] of [[0,0],[.5,.5],[1,1]])assert.ok(R.floorMap(u,v,corners).every(Number.isFinite));
+});
+test('photo and floor corners never change entered millimetres or kitchen placement',()=>{
+ const p=M.demoProject();
+ const entered={enabled:true,width:4321,depth:3123,height:2456,placement:{x:117,z:203,rotation:90}};
+ const plain=R.normalizeRoom(entered,p);
+ for(const corners of [[[.1,.9],[.9,.9],[.7,.5],[.3,.5]],[[0,1],[1,1],[1,0],[0,0]]]){
+  const room=R.normalizeRoom({...entered,photo:'data:image/jpeg;base64,AAAA',corners},p);
+  assert.deepEqual([room.width,room.depth,room.height],[4321,3123,2456]);
+  assert.deepEqual(room.placement,plain.placement);
+  assert.deepEqual(R.footprint(p,room),R.footprint(p,plain));
+ }
+});
